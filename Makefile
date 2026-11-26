@@ -3,7 +3,7 @@ IMAGE ?= quay.io/YOUR_QUAY_USER/stock-demo-ui
 TAG ?= latest
 CONTAINER_RUNTIME ?= podman   # or docker
 
-.PHONY: run build push deploy undeploy
+.PHONY: run build push deploy undeploy compile-pipeline
 
 ## Run the Streamlit app locally (predictions disabled until MODEL_URL is set)
 run:
@@ -24,3 +24,7 @@ deploy:
 ## Remove the app from the cluster
 undeploy:
 	oc delete -k deploy --ignore-not-found
+
+## Compile the KFP training pipeline → training/stock-training-pipeline.yaml
+compile-pipeline:
+	python training/pipeline.py

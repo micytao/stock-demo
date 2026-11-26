@@ -1,0 +1,442 @@
+# PIPELINE DEFINITION
+# Name: stock-next-day-training
+# Description: Fetch daily prices → train XGBoost next-day model → evaluate → upload for serving.
+# Inputs:
+#    lookback: str [Default: '5y']
+#    require_beats_naive: bool [Default: False]
+#    s3_prefix: str [Default: 'stock-xgboost']
+#    skip_upload: bool [Default: True]
+#    tickers: str [Default: 'AAPL,MSFT,NVDA,GOOGL,AMZN,META']
+components:
+  comp-evaluate-model:
+    executorLabel: exec-evaluate-model
+    inputDefinitions:
+      artifacts:
+        eval_data:
+          artifactType:
+            schemaTitle: system.Dataset
+            schemaVersion: 0.0.1
+        trained_model:
+          artifactType:
+            schemaTitle: system.Model
+            schemaVersion: 0.0.1
+      parameters:
+        require_beats_naive:
+          parameterType: BOOLEAN
+    outputDefinitions:
+      artifacts:
+        metrics:
+          artifactType:
+            schemaTitle: system.Metrics
+            schemaVersion: 0.0.1
+        report:
+          artifactType:
+            schemaTitle: system.HTML
+            schemaVersion: 0.0.1
+  comp-fetch-data:
+    executorLabel: exec-fetch-data
+    inputDefinitions:
+      parameters:
+        lookback:
+          parameterType: STRING
+        tickers:
+          parameterType: STRING
+    outputDefinitions:
+      artifacts:
+        dataset:
+          artifactType:
+            schemaTitle: system.Dataset
+            schemaVersion: 0.0.1
+  comp-train-model:
+    executorLabel: exec-train-model
+    inputDefinitions:
+      artifacts:
+        dataset:
+          artifactType:
+            schemaTitle: system.Dataset
+            schemaVersion: 0.0.1
+    outputDefinitions:
+      artifacts:
+        eval_data:
+          artifactType:
+            schemaTitle: system.Dataset
+            schemaVersion: 0.0.1
+        feature_columns:
+          artifactType:
+            schemaTitle: system.Artifact
+            schemaVersion: 0.0.1
+        trained_model:
+          artifactType:
+            schemaTitle: system.Model
+            schemaVersion: 0.0.1
+  comp-upload-model:
+    executorLabel: exec-upload-model
+    inputDefinitions:
+      artifacts:
+        feature_columns:
+          artifactType:
+            schemaTitle: system.Artifact
+            schemaVersion: 0.0.1
+        trained_model:
+          artifactType:
+            schemaTitle: system.Model
+            schemaVersion: 0.0.1
+      parameters:
+        s3_prefix:
+          parameterType: STRING
+        skip_upload:
+          parameterType: BOOLEAN
+deploymentSpec:
+  executors:
+    exec-evaluate-model:
+      container:
+        args:
+        - --executor_input
+        - '{{$}}'
+        - --function_to_execute
+        - evaluate_model
+        command:
+        - sh
+        - -c
+        - "\nif ! [ -x \"$(command -v pip)\" ]; then\n    python3 -m ensurepip ||\
+          \ python3 -m ensurepip --user || apt-get install python3-pip\nfi\n\nPIP_DISABLE_PIP_VERSION_CHECK=1\
+          \ python3 -m pip install --quiet --no-warn-script-location 'xgboost>=2.1,<3'\
+          \ 'pandas>=2.2' 'numpy>=1.26' 'pyarrow>=15'  &&  python3 -m pip install\
+          \ --quiet --no-warn-script-location 'kfp==2.18.2' '--no-deps' 'typing-extensions>=3.7.4,<5;\
+          \ python_version<\"3.9\"' && \"$0\" \"$@\"\n"
+        - sh
+        - -ec
+        - 'program_path=$(mktemp -d)
+
+
+          printf "%s" "$0" > "$program_path/ephemeral_component.py"
+
+          _KFP_RUNTIME=true python3 -m kfp.dsl.executor_main                         --component_module_path                         "$program_path/ephemeral_component.py"                         "$@"
+
+          '
+        - "\nimport kfp\nfrom kfp import dsl\nfrom kfp.dsl import *\nfrom typing import\
+          \ *\n\ndef evaluate_model(\n    trained_model: dsl.Input[dsl.Model],\n \
+          \   eval_data: dsl.Input[dsl.Dataset],\n    metrics: dsl.Output[dsl.Metrics],\n\
+          \    report: dsl.Output[dsl.HTML],\n    require_beats_naive: bool,\n):\n\
+          \    \"\"\"Score the model vs a 'tomorrow = today' baseline; log metrics\
+          \ to the run.\"\"\"\n    import numpy as np\n    import pandas as pd\n \
+          \   import xgboost\n\n    booster = xgboost.Booster()\n    booster.load_model(trained_model.path)\n\
+          \n    df = pd.read_parquet(eval_data.path)\n    actual = df[\"actual\"].to_numpy()\n\
+          \    predicted = df[\"predicted\"].to_numpy()\n\n    mae = float(np.abs(predicted\
+          \ - actual).mean())\n    naive_mae = float(np.abs(actual).mean())\n    direction\
+          \ = float((np.sign(predicted) == np.sign(actual)).mean())\n\n    metrics.log_metric(\"\
+          mae\", mae)\n    metrics.log_metric(\"naive_mae_tomorrow_eq_today\", naive_mae)\n\
+          \    metrics.log_metric(\"directional_accuracy\", direction)\n\n    with\
+          \ open(report.path, \"w\") as f:\n        f.write(\n            \"<h2>Next-day\
+          \ return model \u2014 holdout evaluation</h2>\"\n            \"<table border='1'\
+          \ cellpadding='6'>\"\n            \"<tr><th>metric</th><th>model</th><th>baseline\
+          \ (tomorrow = today)</th></tr>\"\n            f\"<tr><td>MAE</td><td>{mae:.5f}</td><td>{naive_mae:.5f}</td></tr>\"\
+          \n            \"</table>\"\n            f\"<p>Directional accuracy: <b>{direction:.1%}</b>\
+          \ (a coin flip is 50%).</p>\"\n            \"<p>Daily returns are close\
+          \ to noise \u2014 small edges are realistic. \"\n            \"This demo\
+          \ is about the platform flow, not alpha.</p>\"\n        )\n    print(f\"\
+          MAE {mae:.5f} vs naive {naive_mae:.5f}; directional accuracy {direction:.1%}\"\
+          )\n\n    if require_beats_naive and mae >= naive_mae:\n        raise RuntimeError(\n\
+          \            f\"Model MAE {mae:.5f} did not beat the naive baseline {naive_mae:.5f}.\"\
+          \n        )\n\n"
+        image: python:3.11-slim
+    exec-fetch-data:
+      container:
+        args:
+        - --executor_input
+        - '{{$}}'
+        - --function_to_execute
+        - fetch_data
+        command:
+        - sh
+        - -c
+        - "\nif ! [ -x \"$(command -v pip)\" ]; then\n    python3 -m ensurepip ||\
+          \ python3 -m ensurepip --user || apt-get install python3-pip\nfi\n\nPIP_DISABLE_PIP_VERSION_CHECK=1\
+          \ python3 -m pip install --quiet --no-warn-script-location 'yfinance>=0.2.40'\
+          \ 'pandas>=2.2' 'numpy>=1.26' 'pyarrow>=15'  &&  python3 -m pip install\
+          \ --quiet --no-warn-script-location 'kfp==2.18.2' '--no-deps' 'typing-extensions>=3.7.4,<5;\
+          \ python_version<\"3.9\"' && \"$0\" \"$@\"\n"
+        - sh
+        - -ec
+        - 'program_path=$(mktemp -d)
+
+
+          printf "%s" "$0" > "$program_path/ephemeral_component.py"
+
+          _KFP_RUNTIME=true python3 -m kfp.dsl.executor_main                         --component_module_path                         "$program_path/ephemeral_component.py"                         "$@"
+
+          '
+        - "\nimport kfp\nfrom kfp import dsl\nfrom kfp.dsl import *\nfrom typing import\
+          \ *\n\ndef fetch_data(tickers: str, lookback: str, dataset: dsl.Output[dsl.Dataset]):\n\
+          \    \"\"\"Pull daily OHLCV for each ticker from Yahoo Finance into one\
+          \ parquet file.\"\"\"\n    import pandas as pd\n    import yfinance as yf\n\
+          \n    frames = []\n    for ticker in [t.strip() for t in tickers.split(\"\
+          ,\") if t.strip()]:\n        df = yf.download(ticker, period=lookback, interval=\"\
+          1d\", auto_adjust=True, progress=False)\n        if isinstance(df.columns,\
+          \ pd.MultiIndex):\n            df.columns = df.columns.get_level_values(0)\n\
+          \        df = df[[\"Open\", \"High\", \"Low\", \"Close\", \"Volume\"]].dropna()\n\
+          \        df[\"ticker\"] = ticker\n        frames.append(df.reset_index())\n\
+          \        print(f\"{ticker:>6}: {len(df)} trading days\")\n    if not frames:\n\
+          \        raise RuntimeError(\n            \"No data fetched \u2014 Yahoo\
+          \ Finance may be blocking egress from the cluster. \"\n            \"Fallback:\
+          \ run training/01-train-model.ipynb in a workbench instead.\"\n        )\n\
+          \    all_df = pd.concat(frames, ignore_index=True)\n    all_df.to_parquet(dataset.path)\n\
+          \    print(f\"wrote {len(all_df)} rows for {all_df['ticker'].nunique()}\
+          \ tickers \u2192 {dataset.path}\")\n\n"
+        image: python:3.11-slim
+    exec-train-model:
+      container:
+        args:
+        - --executor_input
+        - '{{$}}'
+        - --function_to_execute
+        - train_model
+        command:
+        - sh
+        - -c
+        - "\nif ! [ -x \"$(command -v pip)\" ]; then\n    python3 -m ensurepip ||\
+          \ python3 -m ensurepip --user || apt-get install python3-pip\nfi\n\nPIP_DISABLE_PIP_VERSION_CHECK=1\
+          \ python3 -m pip install --quiet --no-warn-script-location 'xgboost>=2.1,<3'\
+          \ 'pandas>=2.2' 'numpy>=1.26' 'pyarrow>=15'  &&  python3 -m pip install\
+          \ --quiet --no-warn-script-location 'kfp==2.18.2' '--no-deps' 'typing-extensions>=3.7.4,<5;\
+          \ python_version<\"3.9\"' && \"$0\" \"$@\"\n"
+        - sh
+        - -ec
+        - 'program_path=$(mktemp -d)
+
+
+          printf "%s" "$0" > "$program_path/ephemeral_component.py"
+
+          _KFP_RUNTIME=true python3 -m kfp.dsl.executor_main                         --component_module_path                         "$program_path/ephemeral_component.py"                         "$@"
+
+          '
+        - "\nimport kfp\nfrom kfp import dsl\nfrom kfp.dsl import *\nfrom typing import\
+          \ *\n\ndef train_model(\n    dataset: dsl.Input[dsl.Dataset],\n    trained_model:\
+          \ dsl.Output[dsl.Model],\n    feature_columns: dsl.Output[dsl.Artifact],\n\
+          \    eval_data: dsl.Output[dsl.Dataset],\n):\n    \"\"\"Train one XGBoost\
+          \ regressor on pooled relative features (80/20 time split).\n\n    \u26A0\
+          \uFE0F The feature engineering below is deliberately identical to\n    ``common/features.py``\
+          \ \u2014 the module the Streamlit app imports to build\n    inference vectors.\
+          \ Keep the two in sync: change one, change the other,\n    then recompile\
+          \ this pipeline and retrain. ``feature_columns.json``\n    (written as an\
+          \ artifact) is the cross-check for the serving side.\n    \"\"\"\n    import\
+          \ json\n    from pathlib import Path\n\n    import numpy as np\n    import\
+          \ pandas as pd\n    from xgboost import XGBRegressor\n\n    # --- shared\
+          \ feature engineering (MUST MATCH common/features.py) --------\n    RETURN_PERIODS\
+          \ = [1, 2, 3, 5, 10]   # multi-day returns (memory in the series)\n    MA_WINDOWS\
+          \ = [5, 10, 20]            # moving-average windows\n    VOL_WINDOWS = [5,\
+          \ 10]               # volatility windows (std of daily returns)\n    RSI_PERIOD\
+          \ = 14\n\n    FEATURE_COLUMNS = (\n        [f\"return_{p}d\" for p in RETURN_PERIODS]\n\
+          \        + [f\"close_ma{w}_gap\" for w in MA_WINDOWS]\n        + [\"ma5_ma20_gap\"\
+          ]\n        + [f\"volatility_{w}d\" for w in VOL_WINDOWS]\n        + [f\"\
+          rsi_{RSI_PERIOD}\"]\n        + [\"volume_ratio_5d\"]\n    )\n\n    def relative_strength_index(close,\
+          \ period=RSI_PERIOD):\n        \"\"\"Simple (Cutler-style) RSI based on\
+          \ rolling means of gains/losses.\"\"\"\n        delta = close.diff()\n \
+          \       gain = delta.clip(lower=0.0).rolling(period).mean()\n        loss\
+          \ = (-delta.clip(upper=0.0)).rolling(period).mean()\n        return 100.0\
+          \ - (100.0 / (1.0 + gain / loss))\n\n    def build_features(df):\n     \
+          \   \"\"\"Row t describes what is knowable at the close of day t; the target\n\
+          \        is the return from day t to day t+1.\"\"\"\n        out = df.copy()\n\
+          \        close = out[\"Close\"]\n        for p in RETURN_PERIODS:\n    \
+          \        out[f\"return_{p}d\"] = close.pct_change(p)\n        for w in MA_WINDOWS:\n\
+          \            out[f\"close_ma{w}_gap\"] = close / close.rolling(w).mean()\
+          \ - 1.0\n        out[\"ma5_ma20_gap\"] = close.rolling(5).mean() / close.rolling(20).mean()\
+          \ - 1.0\n        daily_return = close.pct_change()\n        for w in VOL_WINDOWS:\n\
+          \            out[f\"volatility_{w}d\"] = daily_return.rolling(w).std()\n\
+          \        out[f\"rsi_{RSI_PERIOD}\"] = relative_strength_index(close)\n \
+          \       out[\"volume_ratio_5d\"] = out[\"Volume\"] / out[\"Volume\"].rolling(5).mean()\n\
+          \        out[\"target_next_return\"] = close.pct_change().shift(-1)\n  \
+          \      return out.replace([np.inf, -np.inf], np.nan)\n    # --- end shared\
+          \ feature engineering -------------------------------------\n\n    raw =\
+          \ pd.read_parquet(dataset.path)\n    feats = []\n    for _, group in raw.groupby(\"\
+          ticker\"):\n        g = group.set_index(\"Date\").sort_index()\n       \
+          \ feats.append(build_features(g).dropna(subset=FEATURE_COLUMNS + [\"target_next_return\"\
+          ]))\n    all_rows = pd.concat(feats).sort_index(kind=\"stable\")\n\n   \
+          \ # Plain numpy arrays: the served model receives raw float vectors, and\n\
+          \    # training/serving must agree on the exact feature order.\n    X =\
+          \ all_rows[FEATURE_COLUMNS].to_numpy(dtype=np.float32)\n    y = all_rows[\"\
+          target_next_return\"].to_numpy(dtype=np.float32)\n\n    split = int(len(X)\
+          \ * 0.8)  # time-ordered \u2014 never shuffle a time series\n    model =\
+          \ XGBRegressor(\n        n_estimators=400,\n        max_depth=4,\n     \
+          \   learning_rate=0.05,\n        subsample=0.9,\n        colsample_bytree=0.9,\n\
+          \        objective=\"reg:squarederror\",\n        eval_metric=\"mae\",\n\
+          \    )\n    model.fit(X[:split], y[:split], eval_set=[(X[split:], y[split:])],\
+          \ verbose=False)\n\n    # Legacy binary format: readable by every serving\
+          \ runtime's xgboost loader.\n    legacy = Path(trained_model.path + \".legacy\"\
+          )\n    model.get_booster().save_model(legacy)\n    legacy.replace(Path(trained_model.path))\n\
+          \    Path(feature_columns.path).write_text(json.dumps(FEATURE_COLUMNS))\n\
+          \n    eval_df = pd.DataFrame(\n        {\n            \"date\": all_rows.index[split:],\n\
+          \            \"actual\": y[split:],\n            \"predicted\": model.predict(X[split:]),\n\
+          \        }\n    )\n    eval_df.to_parquet(eval_data.path)\n    print(f\"\
+          trained on {split:,} rows, holding out {len(X) - split:,} rows ({len(FEATURE_COLUMNS)}\
+          \ features)\")\n\n"
+        image: python:3.11-slim
+    exec-upload-model:
+      container:
+        args:
+        - --executor_input
+        - '{{$}}'
+        - --function_to_execute
+        - upload_model
+        command:
+        - sh
+        - -c
+        - "\nif ! [ -x \"$(command -v pip)\" ]; then\n    python3 -m ensurepip ||\
+          \ python3 -m ensurepip --user || apt-get install python3-pip\nfi\n\nPIP_DISABLE_PIP_VERSION_CHECK=1\
+          \ python3 -m pip install --quiet --no-warn-script-location 'boto3>=1.34'\
+          \  &&  python3 -m pip install --quiet --no-warn-script-location 'kfp==2.18.2'\
+          \ '--no-deps' 'typing-extensions>=3.7.4,<5; python_version<\"3.9\"' && \"\
+          $0\" \"$@\"\n"
+        - sh
+        - -ec
+        - 'program_path=$(mktemp -d)
+
+
+          printf "%s" "$0" > "$program_path/ephemeral_component.py"
+
+          _KFP_RUNTIME=true python3 -m kfp.dsl.executor_main                         --component_module_path                         "$program_path/ephemeral_component.py"                         "$@"
+
+          '
+        - "\nimport kfp\nfrom kfp import dsl\nfrom kfp.dsl import *\nfrom typing import\
+          \ *\n\ndef upload_model(\n    trained_model: dsl.Input[dsl.Model],\n   \
+          \ feature_columns: dsl.Input[dsl.Artifact],\n    s3_prefix: str,\n    skip_upload:\
+          \ bool,\n):\n    \"\"\"Upload the model artifacts to the project's S3 data\
+          \ connection.\"\"\"\n    from pathlib import Path\n\n    if skip_upload:\n\
+          \        print(\"skip_upload=true \u2014 download model.bst from this run's\
+          \ Artifacts tab instead.\")\n        return\n\n    import boto3\n\n    s3\
+          \ = boto3.client(\n        \"s3\",\n        endpoint_url=os.environ[\"AWS_S3_ENDPOINT\"\
+          ],\n        aws_access_key_id=os.environ[\"AWS_ACCESS_KEY_ID\"],\n     \
+          \   aws_secret_access_key=os.environ[\"AWS_SECRET_ACCESS_KEY\"],\n     \
+          \   region_name=os.environ.get(\"AWS_DEFAULT_REGION\", \"us-east-1\"),\n\
+          \    )\n    bucket = os.environ[\"AWS_S3_BUCKET\"]\n    for local, name\
+          \ in (\n        (Path(trained_model.path), \"model.bst\"),\n        (Path(feature_columns.path),\
+          \ \"feature_columns.json\"),\n    ):\n        s3.upload_file(str(local),\
+          \ bucket, f\"{s3_prefix}/{name}\")\n        print(f\"uploaded s3://{bucket}/{s3_prefix}/{name}\"\
+          )\n\n"
+        image: python:3.11-slim
+pipelineInfo:
+  description: "Fetch daily prices \u2192 train XGBoost next-day model \u2192 evaluate\
+    \ \u2192 upload for serving."
+  name: stock-next-day-training
+root:
+  dag:
+    tasks:
+      evaluate-model:
+        cachingOptions:
+          enableCache: true
+        componentRef:
+          name: comp-evaluate-model
+        dependentTasks:
+        - train-model
+        inputs:
+          artifacts:
+            eval_data:
+              taskOutputArtifact:
+                outputArtifactKey: eval_data
+                producerTask: train-model
+            trained_model:
+              taskOutputArtifact:
+                outputArtifactKey: trained_model
+                producerTask: train-model
+          parameters:
+            require_beats_naive:
+              componentInputParameter: require_beats_naive
+        taskInfo:
+          name: evaluate-model
+      fetch-data:
+        cachingOptions:
+          enableCache: true
+        componentRef:
+          name: comp-fetch-data
+        inputs:
+          parameters:
+            lookback:
+              componentInputParameter: lookback
+            tickers:
+              componentInputParameter: tickers
+        taskInfo:
+          name: fetch-data
+      train-model:
+        cachingOptions:
+          enableCache: true
+        componentRef:
+          name: comp-train-model
+        dependentTasks:
+        - fetch-data
+        inputs:
+          artifacts:
+            dataset:
+              taskOutputArtifact:
+                outputArtifactKey: dataset
+                producerTask: fetch-data
+        taskInfo:
+          name: train-model
+      upload-model:
+        cachingOptions:
+          enableCache: true
+        componentRef:
+          name: comp-upload-model
+        dependentTasks:
+        - train-model
+        inputs:
+          artifacts:
+            feature_columns:
+              taskOutputArtifact:
+                outputArtifactKey: feature_columns
+                producerTask: train-model
+            trained_model:
+              taskOutputArtifact:
+                outputArtifactKey: trained_model
+                producerTask: train-model
+          parameters:
+            s3_prefix:
+              componentInputParameter: s3_prefix
+            skip_upload:
+              componentInputParameter: skip_upload
+        taskInfo:
+          name: upload-model
+  inputDefinitions:
+    parameters:
+      lookback:
+        defaultValue: 5y
+        isOptional: true
+        parameterType: STRING
+      require_beats_naive:
+        defaultValue: false
+        isOptional: true
+        parameterType: BOOLEAN
+      s3_prefix:
+        defaultValue: stock-xgboost
+        isOptional: true
+        parameterType: STRING
+      skip_upload:
+        defaultValue: true
+        isOptional: true
+        parameterType: BOOLEAN
+      tickers:
+        defaultValue: AAPL,MSFT,NVDA,GOOGL,AMZN,META
+        isOptional: true
+        parameterType: STRING
+schemaVersion: 2.1.0
+sdkVersion: kfp-2.18.2
+---
+platforms:
+  kubernetes:
+    deploymentSpec:
+      executors:
+        exec-upload-model:
+          secretAsEnv:
+          - keyToEnv:
+            - envVar: AWS_ACCESS_KEY_ID
+              secretKey: AWS_ACCESS_KEY_ID
+            - envVar: AWS_SECRET_ACCESS_KEY
+              secretKey: AWS_SECRET_ACCESS_KEY
+            - envVar: AWS_S3_ENDPOINT
+              secretKey: AWS_S3_ENDPOINT
+            - envVar: AWS_S3_BUCKET
+              secretKey: AWS_S3_BUCKET
+            optional: false
+            secretName: aws-connection-stock-data
+            secretNameParameter:
+              runtimeValue:
+                constant: aws-connection-stock-data

@@ -57,8 +57,11 @@ stock-demo/
 │   ├── features.py            # feature engineering (13 relative features)
 │   └── tickers.py             # watchlist
 ├── training/
-│   ├── 01-train-model.ipynb   # run in an OpenShift AI workbench
-│   └── requirements.txt
+│   ├── 01-train-model.ipynb        # interactive training (workbench)
+│   ├── pipeline.py                 # KFP v2 pipeline: fetch → train → evaluate → upload
+│   ├── stock-training-pipeline.yaml # compiled pipeline for dashboard import
+│   ├── requirements.txt
+│   └── requirements-pipeline.txt
 ├── deploy/
 │   ├── kustomization.yaml
 │   ├── streamlit-deployment.yaml   # Deployment + Service + Route
@@ -105,6 +108,55 @@ once Part 2/3 are done (or point `MODEL_URL` at any KServe endpoint).
    - report MAE vs a "tomorrow = today" baseline + directional accuracy,
    - save `model.bst`, `feature_columns.json` and `training-data.parquet`,
    - upload everything to `s3://<bucket>/stock-xgboost/`.
+
+## Part 1b — Train via Data Science Pipeline (KFP v2)
+
+The same flow as the notebook, as a four-step pipeline you can import, run,
+re-run and share from the dashboard:
+
+```text
+fetch-data ──▶ train-model ──▶ evaluate-model ──▶ upload-model
+```
+
+1. **Compile** (locally or in a workbench):
+
+   ```bash
+   pip install -r training/requirements-pipeline.txt
+   python training/pipeline.py    # or: make compile-pipeline
+   ```
+
+   A pre-compiled `training/stock-training-pipeline.yaml` ships with the repo.
+
+2. **Prerequisite** — an S3 data connection in the project named `stock-data`
+   (its secret `aws-connection-stock-data` feeds the upload step). Either:
+   - create it in the dashboard (*Data connections → Add*) and run with
+     `skip_upload=false`, or
+   - run **without S3** by keeping `skip_upload=true` and creating a
+     placeholder secret so the upload pod starts (model is downloadable from
+     the run's Artifacts tab):
+
+     ```bash
+     oc create secret generic aws-connection-stock-data \
+       --from-literal=AWS_ACCESS_KEY_ID=unused \
+       --from-literal=AWS_SECRET_ACCESS_KEY=unused \
+       --from-literal=AWS_S3_ENDPOINT=unused \
+       --from-literal=AWS_S3_BUCKET=unused
+     ```
+
+3. **Import** — dashboard → project → *Pipelines* → **Import pipeline** →
+   upload `training/stock-training-pipeline.yaml`.
+
+4. **Run** — click the pipeline → *Create run* → adjust parameters
+   (tickers, lookback, `require_beats_naive`, `skip_upload`) → Launch.
+
+5. **Watch** — the run graph shows all four pods; check the *Metrics* tab
+   (MAE vs naive baseline, directional accuracy) and the *Artifacts* tab
+   (model, feature columns, HTML evaluation report).
+
+> Feature parity note: the feature engineering inside the pipeline is kept
+> identical to `common/features.py` — if you change one, change the other,
+> recompile, retrain. The `feature_columns.json` artifact is the cross-check
+> for the serving side.
 
 ## Part 2 — Deploy the model (single-model serving)
 
@@ -162,8 +214,10 @@ oc set env deployment/stock-demo-ui MODEL_URL=http://stock-xgboost.stock-demo.sv
 
 1. **Local/visualizer mode** — live Yahoo Finance candles, multi-ticker tabs,
    volume, period stats. "Everything you see is fetched live and cached in memory."
-2. **Show the model** — the workbench notebook: 13 relative features, pooled
-   across 6 tickers, honest MAE/directional-accuracy vs a naive baseline.
+2. **Show the model** — the pipeline run in the dashboard (four pods:
+   fetch → train → evaluate → upload) or the workbench notebook: 13 relative
+   features pooled across 6 tickers, honest MAE/directional-accuracy vs a
+   naive baseline, logged to the run's Metrics tab.
 3. **Show the serving** — single-model serving in the dashboard; hit the
    `/ready` endpoint with curl.
 4. **The money shot** — click **🔮 Predict next close**: features computed
@@ -179,6 +233,9 @@ oc set env deployment/stock-demo-ui MODEL_URL=http://stock-xgboost.stock-demo.sv
 | Prediction banner "Model not connected" | Check `MODEL_URL`/`MODEL_NAME` env on the Deployment; verify with the curl smoke-test. |
 | First prediction is slow | Knative cold-start on the model pod; subsequent calls are fast. |
 | 401/403 on `/infer` | Serving route requires auth — set `MODEL_TOKEN` (see `streamlit-deployment.yaml`). |
+| Pipelines tab missing in the dashboard | Data Science Pipelines not enabled for the project — run the notebook (Part 1) instead, or ask the admin. |
+| Upload pod stuck in `CreateContainerConfigError` | The data connection secret `aws-connection-stock-data` doesn't exist — create the data connection or the placeholder secret (Part 1b, step 2). |
+| `fetch-data` step fails with no data | Yahoo Finance blocked cluster egress — retrain via the workbench notebook (Part 1) as fallback. |
 | `pip install` fails in the container build | Run `podman login registry.access.redhat.com` once, or use a public mirror. |
 | Can't create the serving platform | Ask the cluster admin to enable **single-model serving** (KServe) for OpenShift AI. |
 
