@@ -1,0 +1,40 @@
+# OPTIONAL — reference only. The supported path is deploying from the
+# OpenShift AI dashboard:
+#
+#   Data Science Projects → <project> → Models → Deploy model
+#     * Model name:      stock-xgboost
+#     * Model location:  s3://<bucket>/stock-xgboost/   (the data connection)
+#     * Serving runtime: XGBoost server (single-model serving)
+#     * External route:  disabled — the app talks to it in-cluster
+#
+# If you prefer declarative serving, this mirrors what the dashboard creates
+# on OpenShift AI 2.x. Note `storage.key` is the name of the project's data
+# connection secret — field names have varied slightly across RHOSAI versions,
+# so double-check against your cluster's dashboard-generated YAML.
+apiVersion: serving.kserve.io/v1beta1
+kind: InferenceService
+metadata:
+  name: stock-xgboost
+  labels:
+    openshift.io/dashboard: "true"
+  annotations:
+    openshift.io/display-name: Stock XGBoost (next-day close)
+    serving.kserve.io/deploymentMode: Serverless
+spec:
+  predictor:
+    minReplicas: 1
+    maxReplicas: 1
+    model:
+      modelFormat:
+        name: xgboost
+      name: stock-xgboost
+      resources:
+        requests:
+          cpu: 500m
+          memory: 512Mi
+        limits:
+          cpu: "1"
+          memory: 1Gi
+      storage:
+        key: aws-connection-YOUR-CONNECTION   # data connection secret name
+        path: stock-xgboost/

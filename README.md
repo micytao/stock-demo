@@ -1,0 +1,189 @@
+# 📈 Stock Next-Day Predictor — an OpenShift AI demo
+
+An end-to-end, modern MLOps demo on **Red Hat OpenShift AI**:
+
+- A **Streamlit** UI visualizes daily OHLCV pulled live from **Yahoo Finance** (`yfinance`)
+- **One XGBoost model** — trained on ticker-agnostic *relative* features — predicts the **next trading day's return**, converted to a predicted close **on the fly**
+- The model is served on **OpenShift AI single-model serving (KServe)** with the stock **XGBoost runtime**
+- The Streamlit app runs **containerized (UBI9) on the same cluster** and calls the model over the in-cluster network — no database, nothing persisted
+
+> ⚠️ **Educational demo only — not financial advice.** Yahoo Finance data may be
+> delayed, and a statistical model cannot reliably predict markets. Daily-return
+> direction accuracy of a few points above a coin flip is *realistic* — the demo
+> is about the platform flow, not alpha.
+
+## Architecture
+
+```text
+┌──────────────────────────── OpenShift ─────────────────────────────┐
+│                                                                     │
+│  ┌────────────────────┐  KServe v2 REST   ┌──────────────────────┐  │
+│  │  Streamlit app      │─────────────────▶│  XGBoost model        │  │
+│  │  (Deployment+Route) │  in-cluster svc  │  (single-model serv.) │  │
+│  └─────────┬──────────┘                  └──────────▲───────────┘  │
+│            │ yfinance (outbound)                    │ loads        │
+│            ▼                                        │              │
+│     Yahoo Finance API               ┌───────────────┴────────────┐ │
+│                                     │  S3 data connection         │ │
+│                                     │   stock-xgboost/model.bst   │ │
+│                                     │   + training-data.parquet   │ │
+│                                     └───────────────▲────────────┘ │
+│                                                     │ upload       │
+│                                     ┌───────────────┴────────────┐ │
+│                                     │  Workbench notebook         │ │
+│                                     │  (training + eval)          │ │
+│                                     └─────────────────────────────┘ │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+### Design notes
+
+| Decision | Why |
+|---|---|
+| **No database** | Charts fetch live + in-memory cache (`st.cache_data`, 1h TTL). Training data is snapshotted to parquet next to the model in S3 for reproducibility. |
+| **Predict on the fly** | Button click → feature vector → KServe REST → dashed marker on the chart. Fresh, interactive, zero storage. |
+| **One model, whole watchlist** | Features are *relative* (returns, MA gaps, RSI, volume ratios) and the target is the next-day *return* — stationary and comparable across tickers. |
+| **Shared feature module** | `common/features.py` is imported by both the app and the training notebook, so the model is always served exactly what it was trained on. |
+
+## Repository layout
+
+```text
+stock-demo/
+├── app/
+│   ├── app.py                 # Streamlit UI
+│   ├── predictor.py           # KServe v2 REST client
+│   └── requirements.txt
+├── common/                    # shared by app + training (single source of truth)
+│   ├── features.py            # feature engineering (13 relative features)
+│   └── tickers.py             # watchlist
+├── training/
+│   ├── 01-train-model.ipynb   # run in an OpenShift AI workbench
+│   └── requirements.txt
+├── deploy/
+│   ├── kustomization.yaml
+│   ├── streamlit-deployment.yaml   # Deployment + Service + Route
+│   └── model-serving-reference.yaml # (optional) declarative InferenceService
+├── Containerfile              # UBI9 python-311, non-root
+├── Makefile                   # run / build / push / deploy shortcuts
+└── README.md
+```
+
+## App configuration (environment variables)
+
+| Variable | Required | Meaning |
+|---|---|---|
+| `MODEL_URL` | for predictions | In-cluster URL of the InferenceService, e.g. `http://stock-xgboost.stock-demo.svc.cluster.local` |
+| `MODEL_NAME` | no | Model name as deployed (default `stock-xgboost`) |
+| `MODEL_TOKEN` | no | Bearer token, only if the serving route requires auth |
+
+Without `MODEL_URL` the app runs in **visualizer mode**: charts work, the
+prediction button is disabled with a friendly banner.
+
+## Part 0 — Run locally (visualizer mode)
+
+```bash
+cd ~/stock-demo
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r app/requirements.txt
+streamlit run app/app.py        # or: make run
+```
+
+Open http://localhost:8501 — pick tickers, browse charts. Predictions light up
+once Part 2/3 are done (or point `MODEL_URL` at any KServe endpoint).
+
+## Part 1 — Train the model on OpenShift AI
+
+1. `oc login` to the cluster, then in the OpenShift AI dashboard create a
+   **Data Science Project** (e.g. `stock-demo`).
+2. Attach a **data connection** (S3) to the project — demo clusters usually
+   have object storage pre-provisioned.
+3. Create a **workbench** (e.g. *Standard Data Science* image) and clone this
+   repository into it (or upload `training/` + `common/`).
+4. Open `training/01-train-model.ipynb` and **Run All**. It will:
+   - pull 5y of daily data for AAPL, MSFT, NVDA, GOOGL, AMZN, META,
+   - train one XGBoost model on pooled relative features (80/20 time split),
+   - report MAE vs a "tomorrow = today" baseline + directional accuracy,
+   - save `model.bst`, `feature_columns.json` and `training-data.parquet`,
+   - upload everything to `s3://<bucket>/stock-xgboost/`.
+
+## Part 2 — Deploy the model (single-model serving)
+
+In the dashboard: **Data Science Projects → stock-demo → Models → Deploy model**
+
+- Model name: `stock-xgboost`
+- Model location: the data connection + `stock-xgboost/` prefix
+- Serving runtime: **XGBoost server**
+- External route: disabled (the app talks to it in-cluster)
+
+The in-cluster endpoint is then:
+
+```text
+http://stock-xgboost.stock-demo.svc.cluster.local/v2/models/stock-xgboost
+```
+
+Smoke-test it from inside the cluster:
+
+```bash
+oc project stock-demo
+oc run curl-test --rm -it --image=curlimages/curl --restart=Never -- \
+  curl -s http://stock-xgboost.stock-demo.svc.cluster.local/v2/models/stock-xgboost/ready
+```
+
+Prefer declarative? See `deploy/model-serving-reference.yaml` — but the
+dashboard is the supported path and handles the data-connection wiring.
+
+## Part 3 — Containerize & deploy the Streamlit app
+
+```bash
+# 1. Build & push the image (edit Makefile IMAGE or pass IMG=)
+make build IMAGE=quay.io/<you>/stock-demo-ui
+podman login quay.io
+make push IMAGE=quay.io/<you>/stock-demo-ui
+
+# 2. Point the manifests at your image + model URL
+edit deploy/streamlit-deployment.yaml   # image + MODEL_URL
+edit deploy/kustomization.yaml          # namespace + image
+
+# 3. Deploy
+oc new-project stock-demo   # if needed
+oc apply -k deploy          # or: make deploy
+
+# 4. Open the app
+oc get route stock-demo-ui -o jsonpath='{.spec.host}'
+```
+
+To update the model URL later without editing files:
+
+```bash
+oc set env deployment/stock-demo-ui MODEL_URL=http://stock-xgboost.stock-demo.svc.cluster.local
+```
+
+## Part 4 — Suggested demo script
+
+1. **Local/visualizer mode** — live Yahoo Finance candles, multi-ticker tabs,
+   volume, period stats. "Everything you see is fetched live and cached in memory."
+2. **Show the model** — the workbench notebook: 13 relative features, pooled
+   across 6 tickers, honest MAE/directional-accuracy vs a naive baseline.
+3. **Show the serving** — single-model serving in the dashboard; hit the
+   `/ready` endpoint with curl.
+4. **The money shot** — click **🔮 Predict next close**: features computed
+   client-side, KServe v2 REST call, dashed marker appears on the chart.
+5. **Portability story** — one shared `features.py` guarantees
+   train/serve parity; swap the model type without touching the app.
+
+## Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| "No data returned for …" | Yahoo rate-limited — wait a minute; the 1h cache usually hides this. |
+| Prediction banner "Model not connected" | Check `MODEL_URL`/`MODEL_NAME` env on the Deployment; verify with the curl smoke-test. |
+| First prediction is slow | Knative cold-start on the model pod; subsequent calls are fast. |
+| 401/403 on `/infer` | Serving route requires auth — set `MODEL_TOKEN` (see `streamlit-deployment.yaml`). |
+| `pip install` fails in the container build | Run `podman login registry.access.redhat.com` once, or use a public mirror. |
+| Can't create the serving platform | Ask the cluster admin to enable **single-model serving** (KServe) for OpenShift AI. |
+
+## What to ask your cluster admin (non-admin checklist)
+
+- OpenShift AI installed with the **single-model serving platform** enabled
+- Quota to create a project, workbench, and one model deployment
+- (Optional) an image pull secret if your quay.io repo is private

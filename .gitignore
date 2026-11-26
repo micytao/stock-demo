@@ -1,0 +1,12 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+
+# Local training artifacts
+model/
+*.bst
+
+# Streamlit secrets
+.streamlit/secrets.toml

@@ -1,0 +1,92 @@
+# Streamlit UI for the stock demo: Deployment + Service + Route.
+#
+# Before applying:
+#   1. Replace the image with your quay.io repository (or use kustomization.yaml).
+#   2. Set MODEL_URL to the in-cluster URL of the InferenceService, e.g.
+#        http://stock-xgboost.<project>.svc.cluster.local
+#
+# Apply with:  oc apply -k deploy
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: stock-demo-ui
+  labels:
+    app: stock-demo-ui
+    app.kubernetes.io/part-of: stock-demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: stock-demo-ui
+  template:
+    metadata:
+      labels:
+        app: stock-demo-ui
+    spec:
+      containers:
+        - name: streamlit
+          image: quay.io/YOUR_QUAY_USER/stock-demo-ui:latest
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8501
+          env:
+            - name: MODEL_URL
+              # In-cluster URL of the OpenShift AI InferenceService.
+              value: "http://stock-xgboost.stock-demo.svc.cluster.local"  # <-- update after model deployment
+            - name: MODEL_NAME
+              value: "stock-xgboost"
+            # Only needed if the serving route requires authentication:
+            # - name: MODEL_TOKEN
+            #   valueFrom:
+            #     secretKeyRef:
+            #       name: stock-model-token
+            #       key: token
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          readinessProbe:
+            httpGet:
+              path: /_stcore/health
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /_stcore/health
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 30
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: stock-demo-ui
+  labels:
+    app: stock-demo-ui
+spec:
+  selector:
+    app: stock-demo-ui
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: stock-demo-ui
+spec:
+  to:
+    kind: Service
+    name: stock-demo-ui
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
