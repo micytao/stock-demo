@@ -45,6 +45,21 @@ An end-to-end, modern MLOps demo on **Red Hat OpenShift AI**:
 | **One model, whole watchlist** | Features are *relative* (returns, MA gaps, RSI, volume ratios) and the target is the next-day *return* — stationary and comparable across tickers. |
 | **Shared feature module** | `common/features.py` is imported by both the app and the training notebook, so the model is always served exactly what it was trained on. |
 
+## 🎬 Animated demo flow
+
+`demo/stock-demo-flow.html` — an animated, clickable walkthrough of the entire
+journey (built with [FlowStory](https://github.com/noyitz/flowstory)): cluster
+recon, ObjectBucketClaims, pipeline server, the training run, the six debugging
+pitfalls we hit (and fixed), plus the serving and app-deployment next steps.
+
+```bash
+open demo/stock-demo-flow.html   # needs internet (loads the FlowStory CDN)
+```
+
+Five flows: **Setup** · **Training Run (green)** · **Debugging Journey** ·
+**Serve + App (next)** · **Runtime: Predict on the fly**. Click any node for
+the exact commands and gotchas.
+
 ## Repository layout
 
 ```text
