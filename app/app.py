@@ -24,7 +24,13 @@ from plotly.subplots import make_subplots
 
 from common.features import latest_feature_vector
 from common.tickers import DEFAULT_TICKERS, TICKER_OPTIONS
-from predictor import model_available, model_endpoint, predict_next_return
+from predictor import (
+    model_available,
+    model_endpoint,
+    model_name,
+    model_url,
+    predict_next_return,
+)
 
 st.set_page_config(page_title="Stock Next-Day Predictor", page_icon="📈", layout="wide")
 
