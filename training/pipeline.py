@@ -67,7 +67,13 @@ def fetch_data(tickers: str, lookback: str, dataset: dsl.Output[dsl.Dataset]):
 
 @dsl.component(
     base_image="python:3.11-slim",
-    packages_to_install=["xgboost>=2.1,<3", "pandas>=2.2", "numpy>=1.26", "pyarrow>=15"],
+    packages_to_install=[
+        "xgboost>=2.1,<3",
+        "scikit-learn>=1.4",
+        "pandas>=2.2",
+        "numpy>=1.26",
+        "pyarrow>=15",
+    ],
 )
 def train_model(
     dataset: dsl.Input[dsl.Dataset],
