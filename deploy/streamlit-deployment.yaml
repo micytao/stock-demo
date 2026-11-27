@@ -34,7 +34,10 @@ spec:
           env:
             - name: MODEL_URL
               # In-cluster URL of the OpenShift AI InferenceService.
-              value: "http://stock-xgboost.stock-demo.svc.cluster.local"  # <-- update after model deployment
+              # NOTE: the predictor service is HEADLESS (ClusterIP: None) -
+              # DNS returns the pod IP directly, so the port must be given
+              # explicitly (8080), the service's 80->8080 mapping never applies.
+              value: "http://stock-xgboost-predictor.user-micyang.svc.cluster.local:8080"
             - name: MODEL_NAME
               value: "stock-xgboost"
             # Only needed if the serving route requires authentication:

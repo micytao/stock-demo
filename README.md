@@ -248,6 +248,7 @@ oc set env deployment/stock-demo-ui MODEL_URL=http://stock-xgboost.stock-demo.sv
 | Prediction banner "Model not connected" | Check `MODEL_URL`/`MODEL_NAME` env on the Deployment; verify with the curl smoke-test. |
 | First prediction is slow | Knative cold-start on the model pod; subsequent calls are fast. |
 | 401/403 on `/infer` | Serving route requires auth — set `MODEL_TOKEN` (see `streamlit-deployment.yaml`). |
+| `000` / connection refused to the model URL | The predictor Service is headless (ClusterIP: None) — the service port mapping does not apply; use the pod port explicitly: `:8080`. |
 | Pipelines tab missing in the dashboard | Data Science Pipelines not enabled for the project — run the notebook (Part 1) instead, or ask the admin. |
 | Upload pod stuck in `CreateContainerConfigError` | The data connection secret `aws-connection-stock-data` doesn't exist — create the data connection or the placeholder secret (Part 1b, step 2). |
 | `fetch-data` step fails with no data | Yahoo Finance blocked cluster egress — retrain via the workbench notebook (Part 1) as fallback. |
