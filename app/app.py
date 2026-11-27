@@ -102,14 +102,21 @@ with st.sidebar:
     range_key = st.radio("History range", list(RANGES), horizontal=True)
 
     st.divider()
+    st.subheader("Model serving")
+    st.caption("Config via environment variables")
+    m_url, m_name = model_url(), model_name()
+    st.caption("`MODEL_URL`")
+    st.code(m_url if m_url else "(not set)", language=None)
+    st.caption("`MODEL_NAME`")
+    st.code(m_name, language=None)
     if model_available():
         st.success("🟢 Model connected")
-        st.caption(f"Endpoint: `{model_endpoint()}`")
+        st.caption(f"Inference endpoint: `{model_endpoint()}/infer`")
     else:
         st.warning(
-            "🟡 Model not connected — charts work, predictions are disabled.\n\n"
-            "Set `MODEL_URL` / `MODEL_NAME` once the model is deployed on "
-            "OpenShift AI (see README, Parts 2–3)."
+            "🟡 Model not reachable — charts work, predictions are disabled.\n\n"
+            "Deploy the model on OpenShift AI, then set `MODEL_URL` / `MODEL_NAME` "
+            "(see README, Parts 2–3)."
         )
 
     st.divider()
