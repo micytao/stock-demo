@@ -31,9 +31,10 @@ from kfp import compiler, dsl, kubernetes
 # ---------------------------------------------------------------------------
 # EDIT THESE to match your project
 # ---------------------------------------------------------------------------
-# Name of the project's S3 data connection secret. A data connection created
-# in the dashboard as "stock-data" becomes the secret aws-connection-stock-data.
-S3_SECRET_NAME = "aws-connection-stock-data"
+# Name of the project's S3 data connection secret. NOTE: TMM's dashboard names
+# data connection secrets WITHOUT the "aws-connection-" prefix - a connection
+# named "stock-data" yields the secret "stock-data" (verified on this cluster).
+S3_SECRET_NAME = "stock-data"
 DEFAULT_S3_PREFIX = "stock-xgboost"
 
 

@@ -435,7 +435,7 @@ platforms:
             - envVar: AWS_S3_BUCKET
               secretKey: AWS_S3_BUCKET
             optional: false
-            secretName: aws-connection-stock-data
+            secretName: stock-data
             secretNameParameter:
               runtimeValue:
-                constant: aws-connection-stock-data
+                constant: stock-data
