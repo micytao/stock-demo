@@ -1,0 +1,29 @@
+# Native ODF (NooBaa) object storage buckets, provisioned via ObjectBucketClaims.
+#
+# The ODF operator creates, for each claim, in the same namespace:
+#   - a bucket in the NooBaa backing store
+#   - a Secret  (same name as the claim) with AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY
+#   - a ConfigMap (same name as the claim) with BUCKET_HOST / BUCKET_PORT / BUCKET_NAME
+#
+#   stock-artifacts → OpenShift AI pipeline server artifacts
+#   stock-models    → trained model artifacts for single-model serving
+---
+apiVersion: objectbucket.io/v1alpha1
+kind: ObjectBucketClaim
+metadata:
+  name: stock-artifacts
+  labels:
+    app.kubernetes.io/part-of: stock-demo
+spec:
+  generateBucketName: stock-artifacts
+  storageClassName: openshift-storage.noobaa.io
+---
+apiVersion: objectbucket.io/v1alpha1
+kind: ObjectBucketClaim
+metadata:
+  name: stock-models
+  labels:
+    app.kubernetes.io/part-of: stock-demo
+spec:
+  generateBucketName: stock-models
+  storageClassName: openshift-storage.noobaa.io
