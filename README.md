@@ -48,17 +48,17 @@ An end-to-end, modern MLOps demo on **Red Hat OpenShift AI**:
 ## 🎬 Animated demo flow
 
 `demo/stock-demo-flow.html` — an animated, clickable walkthrough of the entire
-journey (built with [FlowStory](https://github.com/noyitz/flowstory)): cluster
-recon, ObjectBucketClaims, pipeline server, the training run, the six debugging
-pitfalls we hit (and fixed), plus the serving and app-deployment next steps.
+journey (built with [FlowStory](https://github.com/noyitz/flowstory)): the
+OpenShift AI platform, ObjectBucketClaims on ODF, the training pipeline,
+KServe model serving and the Streamlit app.
 
 ```bash
 open demo/stock-demo-flow.html   # needs internet (loads the FlowStory CDN)
 ```
 
-Five flows: **Setup** · **Training Run (green)** · **Debugging Journey** ·
-**Serve + App (next)** · **Runtime: Predict on the fly**. Click any node for
-the exact commands and gotchas.
+Four flows: **Setup** · **Training Pipeline Run** · **Model Serving + App** ·
+**Runtime: Predict on the fly**. Personas: **Developer** and **Demo User**.
+Click any node for the exact commands and details.
 
 ## Repository layout
 
