@@ -1,15 +1,15 @@
 """Stock training pipeline for OpenShift AI Data Science Pipelines (KFP v2).
 
 Compiles to ``training/stock-training-pipeline.yaml``, which you import in
-the OpenShift AI dashboard (Pipelines → Import) and run in your project.
+the OpenShift AI dashboard (Pipelines -> Import) and run in your project.
 
 Pipeline graph:
 
-    fetch-data ──▶ train-model ──▶ evaluate-model ──▶ upload-model
+    fetch-data --> train-model --> evaluate-model --> upload-model
 
 * ``train-model`` trains ONE XGBoost model on pooled, ticker-agnostic
   relative features. The feature engineering is deliberately **identical to
-  ``common/features.py``** — the module the Streamlit app uses for inference —
+  ``common/features.py``** - the module the Streamlit app uses for inference -
   so training and serving stay in lock-step. If you change one, change the
   other, then recompile and retrain.
 * ``evaluate-model`` logs MAE / naive-baseline MAE / directional accuracy to
@@ -17,7 +17,7 @@ Pipeline graph:
   to a "tomorrow = today" baseline.
 * ``upload-model`` ships ``model.bst`` + ``feature_columns.json`` to the
   project's S3 data connection for single-model serving. Run with
-  ``skip_upload=true`` to train without S3 — download the model artifact
+  ``skip_upload=true`` to train without S3 - download the model artifact
   from the run page instead.
 
 Compile:  python training/pipeline.py    (or: make compile-pipeline)
@@ -57,12 +57,12 @@ def fetch_data(tickers: str, lookback: str, dataset: dsl.Output[dsl.Dataset]):
         print(f"{ticker:>6}: {len(df)} trading days")
     if not frames:
         raise RuntimeError(
-            "No data fetched — Yahoo Finance may be blocking egress from the cluster. "
+            "No data fetched - Yahoo Finance may be blocking egress from the cluster. "
             "Fallback: run training/01-train-model.ipynb in a workbench instead."
         )
     all_df = pd.concat(frames, ignore_index=True)
     all_df.to_parquet(dataset.path)
-    print(f"wrote {len(all_df)} rows for {all_df['ticker'].nunique()} tickers → {dataset.path}")
+    print(f"wrote {len(all_df)} rows for {all_df['ticker'].nunique()} tickers -> {dataset.path}")
 
 
 @dsl.component(
@@ -77,8 +77,8 @@ def train_model(
 ):
     """Train one XGBoost regressor on pooled relative features (80/20 time split).
 
-    ⚠️ The feature engineering below is deliberately identical to
-    ``common/features.py`` — the module the Streamlit app imports to build
+    NOTE: The feature engineering below is deliberately identical to
+    ``common/features.py`` - the module the Streamlit app imports to build
     inference vectors. Keep the two in sync: change one, change the other,
     then recompile this pipeline and retrain. ``feature_columns.json``
     (written as an artifact) is the cross-check for the serving side.
@@ -143,7 +143,7 @@ def train_model(
     X = all_rows[FEATURE_COLUMNS].to_numpy(dtype=np.float32)
     y = all_rows["target_next_return"].to_numpy(dtype=np.float32)
 
-    split = int(len(X) * 0.8)  # time-ordered — never shuffle a time series
+    split = int(len(X) * 0.8)  # time-ordered - never shuffle a time series
     model = XGBRegressor(
         n_estimators=400,
         max_depth=4,
@@ -205,13 +205,13 @@ def evaluate_model(
 
     with open(report.path, "w") as f:
         f.write(
-            "<h2>Next-day return model — holdout evaluation</h2>"
+            "<h2>Next-day return model - holdout evaluation</h2>"
             "<table border='1' cellpadding='6'>"
             "<tr><th>metric</th><th>model</th><th>baseline (tomorrow = today)</th></tr>"
             f"<tr><td>MAE</td><td>{mae:.5f}</td><td>{naive_mae:.5f}</td></tr>"
             "</table>"
             f"<p>Directional accuracy: <b>{direction:.1%}</b> (a coin flip is 50%).</p>"
-            "<p>Daily returns are close to noise — small edges are realistic. "
+            "<p>Daily returns are close to noise - small edges are realistic. "
             "This demo is about the platform flow, not alpha.</p>"
         )
     print(f"MAE {mae:.5f} vs naive {naive_mae:.5f}; directional accuracy {direction:.1%}")
@@ -236,7 +236,7 @@ def upload_model(
     from pathlib import Path
 
     if skip_upload:
-        print("skip_upload=true — download model.bst from this run's Artifacts tab instead.")
+        print("skip_upload=true - download model.bst from this run's Artifacts tab instead.")
         return
 
     import boto3
@@ -259,7 +259,7 @@ def upload_model(
 
 @dsl.pipeline(
     name="stock-next-day-training",
-    description="Fetch daily prices → train XGBoost next-day model → evaluate → upload for serving.",
+    description="Fetch daily prices -> train XGBoost next-day model -> evaluate -> upload for serving.",
 )
 def stock_training_pipeline(
     tickers: str = "AAPL,MSFT,NVDA,GOOGL,AMZN,META",
@@ -297,4 +297,4 @@ def stock_training_pipeline(
 if __name__ == "__main__":
     out = Path(__file__).resolve().parent / "stock-training-pipeline.yaml"
     compiler.Compiler().compile(stock_training_pipeline, str(out))
-    print(f"compiled → {out}")
+    print(f"compiled -> {out}")

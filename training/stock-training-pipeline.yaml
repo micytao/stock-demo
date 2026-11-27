@@ -1,6 +1,6 @@
 # PIPELINE DEFINITION
 # Name: stock-next-day-training
-# Description: Fetch daily prices → train XGBoost next-day model → evaluate → upload for serving.
+# Description: Fetch daily prices -> train XGBoost next-day model -> evaluate -> upload for serving.
 # Inputs:
 #    lookback: str [Default: '5y']
 #    require_beats_naive: bool [Default: False]
@@ -128,15 +128,15 @@ deploymentSpec:
           mae\", mae)\n    metrics.log_metric(\"naive_mae_tomorrow_eq_today\", naive_mae)\n\
           \    metrics.log_metric(\"directional_accuracy\", direction)\n\n    with\
           \ open(report.path, \"w\") as f:\n        f.write(\n            \"<h2>Next-day\
-          \ return model \u2014 holdout evaluation</h2>\"\n            \"<table border='1'\
+          \ return model - holdout evaluation</h2>\"\n            \"<table border='1'\
           \ cellpadding='6'>\"\n            \"<tr><th>metric</th><th>model</th><th>baseline\
           \ (tomorrow = today)</th></tr>\"\n            f\"<tr><td>MAE</td><td>{mae:.5f}</td><td>{naive_mae:.5f}</td></tr>\"\
           \n            \"</table>\"\n            f\"<p>Directional accuracy: <b>{direction:.1%}</b>\
           \ (a coin flip is 50%).</p>\"\n            \"<p>Daily returns are close\
-          \ to noise \u2014 small edges are realistic. \"\n            \"This demo\
-          \ is about the platform flow, not alpha.</p>\"\n        )\n    print(f\"\
-          MAE {mae:.5f} vs naive {naive_mae:.5f}; directional accuracy {direction:.1%}\"\
-          )\n\n    if require_beats_naive and mae >= naive_mae:\n        raise RuntimeError(\n\
+          \ to noise - small edges are realistic. \"\n            \"This demo is about\
+          \ the platform flow, not alpha.</p>\"\n        )\n    print(f\"MAE {mae:.5f}\
+          \ vs naive {naive_mae:.5f}; directional accuracy {direction:.1%}\")\n\n\
+          \    if require_beats_naive and mae >= naive_mae:\n        raise RuntimeError(\n\
           \            f\"Model MAE {mae:.5f} did not beat the naive baseline {naive_mae:.5f}.\"\
           \n        )\n\n"
         image: python:3.11-slim
@@ -177,12 +177,12 @@ deploymentSpec:
           \        df = df[[\"Open\", \"High\", \"Low\", \"Close\", \"Volume\"]].dropna()\n\
           \        df[\"ticker\"] = ticker\n        frames.append(df.reset_index())\n\
           \        print(f\"{ticker:>6}: {len(df)} trading days\")\n    if not frames:\n\
-          \        raise RuntimeError(\n            \"No data fetched \u2014 Yahoo\
-          \ Finance may be blocking egress from the cluster. \"\n            \"Fallback:\
-          \ run training/01-train-model.ipynb in a workbench instead.\"\n        )\n\
-          \    all_df = pd.concat(frames, ignore_index=True)\n    all_df.to_parquet(dataset.path)\n\
+          \        raise RuntimeError(\n            \"No data fetched - Yahoo Finance\
+          \ may be blocking egress from the cluster. \"\n            \"Fallback: run\
+          \ training/01-train-model.ipynb in a workbench instead.\"\n        )\n \
+          \   all_df = pd.concat(frames, ignore_index=True)\n    all_df.to_parquet(dataset.path)\n\
           \    print(f\"wrote {len(all_df)} rows for {all_df['ticker'].nunique()}\
-          \ tickers \u2192 {dataset.path}\")\n\n"
+          \ tickers -> {dataset.path}\")\n\n"
         image: python:3.11-slim
     exec-train-model:
       container:
@@ -214,9 +214,9 @@ deploymentSpec:
           \ *\n\ndef train_model(\n    dataset: dsl.Input[dsl.Dataset],\n    trained_model:\
           \ dsl.Output[dsl.Model],\n    feature_columns: dsl.Output[dsl.Artifact],\n\
           \    eval_data: dsl.Output[dsl.Dataset],\n):\n    \"\"\"Train one XGBoost\
-          \ regressor on pooled relative features (80/20 time split).\n\n    \u26A0\
-          \uFE0F The feature engineering below is deliberately identical to\n    ``common/features.py``\
-          \ \u2014 the module the Streamlit app imports to build\n    inference vectors.\
+          \ regressor on pooled relative features (80/20 time split).\n\n    NOTE:\
+          \ The feature engineering below is deliberately identical to\n    ``common/features.py``\
+          \ - the module the Streamlit app imports to build\n    inference vectors.\
           \ Keep the two in sync: change one, change the other,\n    then recompile\
           \ this pipeline and retrain. ``feature_columns.json``\n    (written as an\
           \ artifact) is the cross-check for the serving side.\n    \"\"\"\n    import\
@@ -256,15 +256,14 @@ deploymentSpec:
           \    # training/serving must agree on the exact feature order.\n    X =\
           \ all_rows[FEATURE_COLUMNS].to_numpy(dtype=np.float32)\n    y = all_rows[\"\
           target_next_return\"].to_numpy(dtype=np.float32)\n\n    split = int(len(X)\
-          \ * 0.8)  # time-ordered \u2014 never shuffle a time series\n    model =\
-          \ XGBRegressor(\n        n_estimators=400,\n        max_depth=4,\n     \
-          \   learning_rate=0.05,\n        subsample=0.9,\n        colsample_bytree=0.9,\n\
-          \        objective=\"reg:squarederror\",\n        eval_metric=\"mae\",\n\
-          \    )\n    model.fit(X[:split], y[:split], eval_set=[(X[split:], y[split:])],\
-          \ verbose=False)\n\n    # Legacy binary format: readable by every serving\
-          \ runtime's xgboost loader.\n    legacy = Path(trained_model.path + \".legacy\"\
-          )\n    model.get_booster().save_model(legacy)\n    legacy.replace(Path(trained_model.path))\n\
-          \    Path(feature_columns.path).write_text(json.dumps(FEATURE_COLUMNS))\n\
+          \ * 0.8)  # time-ordered - never shuffle a time series\n    model = XGBRegressor(\n\
+          \        n_estimators=400,\n        max_depth=4,\n        learning_rate=0.05,\n\
+          \        subsample=0.9,\n        colsample_bytree=0.9,\n        objective=\"\
+          reg:squarederror\",\n        eval_metric=\"mae\",\n    )\n    model.fit(X[:split],\
+          \ y[:split], eval_set=[(X[split:], y[split:])], verbose=False)\n\n    #\
+          \ Legacy binary format: readable by every serving runtime's xgboost loader.\n\
+          \    legacy = Path(trained_model.path + \".legacy\")\n    model.get_booster().save_model(legacy)\n\
+          \    legacy.replace(Path(trained_model.path))\n    Path(feature_columns.path).write_text(json.dumps(FEATURE_COLUMNS))\n\
           \n    eval_df = pd.DataFrame(\n        {\n            \"date\": all_rows.index[split:],\n\
           \            \"actual\": y[split:],\n            \"predicted\": model.predict(X[split:]),\n\
           \        }\n    )\n    eval_df.to_parquet(eval_data.path)\n    print(f\"\
@@ -302,21 +301,20 @@ deploymentSpec:
           \ feature_columns: dsl.Input[dsl.Artifact],\n    s3_prefix: str,\n    skip_upload:\
           \ bool,\n):\n    \"\"\"Upload the model artifacts to the project's S3 data\
           \ connection.\"\"\"\n    from pathlib import Path\n\n    if skip_upload:\n\
-          \        print(\"skip_upload=true \u2014 download model.bst from this run's\
-          \ Artifacts tab instead.\")\n        return\n\n    import boto3\n\n    s3\
-          \ = boto3.client(\n        \"s3\",\n        endpoint_url=os.environ[\"AWS_S3_ENDPOINT\"\
-          ],\n        aws_access_key_id=os.environ[\"AWS_ACCESS_KEY_ID\"],\n     \
-          \   aws_secret_access_key=os.environ[\"AWS_SECRET_ACCESS_KEY\"],\n     \
-          \   region_name=os.environ.get(\"AWS_DEFAULT_REGION\", \"us-east-1\"),\n\
-          \    )\n    bucket = os.environ[\"AWS_S3_BUCKET\"]\n    for local, name\
-          \ in (\n        (Path(trained_model.path), \"model.bst\"),\n        (Path(feature_columns.path),\
-          \ \"feature_columns.json\"),\n    ):\n        s3.upload_file(str(local),\
-          \ bucket, f\"{s3_prefix}/{name}\")\n        print(f\"uploaded s3://{bucket}/{s3_prefix}/{name}\"\
-          )\n\n"
+          \        print(\"skip_upload=true - download model.bst from this run's Artifacts\
+          \ tab instead.\")\n        return\n\n    import boto3\n\n    s3 = boto3.client(\n\
+          \        \"s3\",\n        endpoint_url=os.environ[\"AWS_S3_ENDPOINT\"],\n\
+          \        aws_access_key_id=os.environ[\"AWS_ACCESS_KEY_ID\"],\n        aws_secret_access_key=os.environ[\"\
+          AWS_SECRET_ACCESS_KEY\"],\n        region_name=os.environ.get(\"AWS_DEFAULT_REGION\"\
+          , \"us-east-1\"),\n    )\n    bucket = os.environ[\"AWS_S3_BUCKET\"]\n \
+          \   for local, name in (\n        (Path(trained_model.path), \"model.bst\"\
+          ),\n        (Path(feature_columns.path), \"feature_columns.json\"),\n  \
+          \  ):\n        s3.upload_file(str(local), bucket, f\"{s3_prefix}/{name}\"\
+          )\n        print(f\"uploaded s3://{bucket}/{s3_prefix}/{name}\")\n\n"
         image: python:3.11-slim
 pipelineInfo:
-  description: "Fetch daily prices \u2192 train XGBoost next-day model \u2192 evaluate\
-    \ \u2192 upload for serving."
+  description: Fetch daily prices -> train XGBoost next-day model -> evaluate -> upload
+    for serving.
   name: stock-next-day-training
 root:
   dag:
