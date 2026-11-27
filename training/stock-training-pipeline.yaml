@@ -303,15 +303,16 @@ deploymentSpec:
           \ bool,\n):\n    \"\"\"Upload the model artifacts to the project's S3 data\
           \ connection.\"\"\"\n    from pathlib import Path\n\n    if skip_upload:\n\
           \        print(\"skip_upload=true - download model.bst from this run's Artifacts\
-          \ tab instead.\")\n        return\n\n    import boto3\n\n    s3 = boto3.client(\n\
-          \        \"s3\",\n        endpoint_url=os.environ[\"AWS_S3_ENDPOINT\"],\n\
-          \        aws_access_key_id=os.environ[\"AWS_ACCESS_KEY_ID\"],\n        aws_secret_access_key=os.environ[\"\
-          AWS_SECRET_ACCESS_KEY\"],\n        region_name=os.environ.get(\"AWS_DEFAULT_REGION\"\
-          , \"us-east-1\"),\n    )\n    bucket = os.environ[\"AWS_S3_BUCKET\"]\n \
-          \   for local, name in (\n        (Path(trained_model.path), \"model.bst\"\
-          ),\n        (Path(feature_columns.path), \"feature_columns.json\"),\n  \
-          \  ):\n        s3.upload_file(str(local), bucket, f\"{s3_prefix}/{name}\"\
-          )\n        print(f\"uploaded s3://{bucket}/{s3_prefix}/{name}\")\n\n"
+          \ tab instead.\")\n        return\n\n    import os\n\n    import boto3\n\
+          \n    s3 = boto3.client(\n        \"s3\",\n        endpoint_url=os.environ[\"\
+          AWS_S3_ENDPOINT\"],\n        aws_access_key_id=os.environ[\"AWS_ACCESS_KEY_ID\"\
+          ],\n        aws_secret_access_key=os.environ[\"AWS_SECRET_ACCESS_KEY\"],\n\
+          \        region_name=os.environ.get(\"AWS_DEFAULT_REGION\", \"us-east-1\"\
+          ),\n    )\n    bucket = os.environ[\"AWS_S3_BUCKET\"]\n    for local, name\
+          \ in (\n        (Path(trained_model.path), \"model.bst\"),\n        (Path(feature_columns.path),\
+          \ \"feature_columns.json\"),\n    ):\n        s3.upload_file(str(local),\
+          \ bucket, f\"{s3_prefix}/{name}\")\n        print(f\"uploaded s3://{bucket}/{s3_prefix}/{name}\"\
+          )\n\n"
         image: python:3.11-slim
 pipelineInfo:
   description: Fetch daily prices -> train XGBoost next-day model -> evaluate -> upload

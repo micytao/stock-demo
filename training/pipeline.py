@@ -246,6 +246,8 @@ def upload_model(
         print("skip_upload=true - download model.bst from this run's Artifacts tab instead.")
         return
 
+    import os
+
     import boto3
 
     s3 = boto3.client(
