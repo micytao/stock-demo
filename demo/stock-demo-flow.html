@@ -71,17 +71,18 @@ const diagram = {
   "canvas": { "width": 1400, "height": 850 },
   "nodes": {
     "yahoo": { "x": -40, "y": 80,  "w": 120, "h": 50, "label": "Yahoo Finance", "type": "icon" },
-    "dev":   { "x": -40, "y": 360, "w": 120, "h": 50, "label": "Developer", "type": "icon" },
-    "user":  { "x": -40, "y": 640, "w": 120, "h": 50, "label": "Demo User", "type": "icon" },
+    "admin": { "x": -40, "y": 210, "w": 120, "h": 50, "label": "Cluster Admin", "type": "icon" },
+    "ds":    { "x": -40, "y": 420, "w": 120, "h": 50, "label": "Data Scientist", "type": "icon" },
+    "user":  { "x": -40, "y": 680, "w": 120, "h": 50, "label": "User", "type": "icon" },
 
     "cluster": { "x": 100, "y": 20, "w": 1270, "h": 810, "type": "boundary", "label": "OpenShift Cluster - Red Hat OpenShift AI - project: user-micyang" },
 
     "c1_recon": { "x": 130, "y": 60, "w": 330, "h": 240, "type": "container", "label": "\u2460 Platform - OpenShift AI", "color": "#58a6ff" },
-    "n_oclogin":  { "x": 150, "y": 100, "w": 140, "h": 44, "label": "oc login", "sublabel": "developer workspace", "color": "#58a6ff", "fontSize": 10 },
+    "n_oclogin":  { "x": 150, "y": 100, "w": 140, "h": 44, "label": "oc login", "sublabel": "data scientist workspace", "color": "#58a6ff", "fontSize": 10 },
     "n_rbac":     { "x": 305, "y": 100, "w": 140, "h": 44, "label": "Self-service", "sublabel": "platform capabilities", "color": "#58a6ff", "fontSize": 10 },
     "n_kserve":   { "x": 150, "y": 160, "w": 140, "h": 44, "label": "KServe", "sublabel": "single-model serving", "color": "#58a6ff", "fontSize": 11 },
     "n_dsp":      { "x": 305, "y": 160, "w": 140, "h": 44, "label": "Pipelines", "sublabel": "Data Science Pipelines", "color": "#58a6ff", "fontSize": 10 },
-    "n_nonadmin": { "x": 150, "y": 224, "w": 295, "h": 40, "label": "End-to-end self-service", "sublabel": "no cluster-admin required", "color": "#58a6ff", "fontSize": 11 },
+    "n_nonadmin": { "x": 150, "y": 224, "w": 295, "h": 40, "label": "Self-service for data scientists", "sublabel": "platform enabled once by the admin", "color": "#58a6ff", "fontSize": 11 },
 
     "c2_obc": { "x": 130, "y": 330, "w": 330, "h": 225, "type": "container", "label": "\u2461 Object Storage - ODF", "color": "#d29922" },
     "n_obc_yaml":    { "x": 150, "y": 368, "w": 140, "h": 44, "label": "ObjectBucketClaim", "sublabel": "declarative, GitOps-friendly", "color": "#d29922", "fontSize": 10 },
@@ -132,9 +133,10 @@ const diagram = {
   },
   "tooltips": {
     "yahoo": { "title": "Yahoo Finance", "description": "Free daily OHLCV via the yfinance library - no API key. Data may be delayed ~15 min; fine for daily candles.", "details": [["Fetch", "yf.download(ticker, period='5y', auto_adjust=True)"], ["Watchlist", "AAPL, MSFT, NVDA, GOOGL, AMZN, META"]] },
-    "dev": { "title": "Developer", "description": "The developer persona: everything in this demo is self-service on a shared OpenShift cluster - storage, pipelines, training, serving and the app - using oc, the dashboard and the pipeline REST API.", "details": [["Login", "oc login --token=... --server=api.ocp.cloud.rhai-tmm.dev:6443"], ["Project", "user-micyang"]] },
-    "user": { "title": "Demo User", "description": "Opens the Streamlit Route, browses live charts, clicks Predict next close.", "details": [["Access", "Route -> TLS edge -> Service -> Streamlit :8501"]] },
-    "n_oclogin": { "title": "oc login", "description": "The developer works against the OpenShift AI platform from the CLI and the dashboard.", "details": [["Whoami", "micyang@redhat.com"], ["Project", "user-micyang"]] },
+    "admin": { "title": "Cluster Admin", "description": "Installs and operates the platform once: OpenShift AI with KServe single-model serving, Data Science Pipelines and ODF object storage. After enablement, platform users work self-service.", "details": [["Enables", "serving, pipelines, object storage"], ["Day-2", "no involvement in data science workflows"]] },
+    "ds": { "title": "Data Scientist", "description": "Claims storage, authors the KFP pipeline, runs training, deploys the model and wires the app - all self-service, no admin ticket.", "details": [["Tools", "oc, dashboard, KFP SDK, REST API"], ["Assets", "stock-demo repo (app + common + training + deploy)"]] },
+    "user": { "title": "User", "description": "Opens the Streamlit Route, browses live charts, clicks Predict next close. No platform knowledge required.", "details": [["Access", "Route -> TLS edge -> Service -> Streamlit :8501"]] },
+    "n_oclogin": { "title": "oc login", "description": "The data scientist works against the platform from the CLI and the dashboard.", "details": [["Whoami", "micyang@redhat.com"], ["Project", "user-micyang"]] },
     "n_rbac": { "title": "Platform capabilities", "description": "Everything the demo needs is available self-service: model serving, pipelines, object storage, builds and app deployments.", "details": [["Serving", "KServe single-model serving"], ["Storage", "ObjectBucketClaims on ODF"], ["Pipelines", "Data Science Pipelines (KFP v2)"]] },
     "n_kserve": { "title": "KServe single-model serving", "description": "Each model deploys as its own scalable service with a standard KServe v2 REST API - no glue code required.", "details": [["API", "serving.kserve.io (InferenceService)"], ["Mode", "RawDeployment - plain Deployments, no cold starts"]] },
     "n_dsp": { "title": "Data Science Pipelines", "description": "Kubeflow Pipelines v2 compatible: author pipelines in Python, compile, import in the dashboard and run as pods.", "details": [["SDK", "kfp (KFP v2)"], ["Execution", "Argo workflows under the hood"]] },
@@ -181,27 +183,28 @@ const diagram = {
     "setup": {
       "label": "Setup: Storage + Pipelines",
       "steps": [
-        { "text": "1. Developer logs in - self-service on the shared cluster", "mode": "arrow", "from": "dev", "to": "c1_recon", "color": "#58a6ff", "num": 1, "glow": "c1_recon" },
-        { "text": "2. oc login - project user-micyang", "mode": "lightup", "target": "n_oclogin", "badge": "\u2713" },
-        { "text": "3. Platform capabilities confirmed", "mode": "lightup", "target": "n_rbac", "badge": 3 },
-        { "text": "4. KServe single-model serving available", "mode": "lightup", "target": "n_kserve", "badge": 4 },
-        { "text": "5. Data Science Pipelines available", "mode": "lightup", "target": "n_dsp", "badge": 5 },
-        { "text": "6. Everything self-service - no admin needed", "mode": "lightup", "target": "n_nonadmin", "badge": "\u2713" },
-        { "text": "7. Claim object storage - native ObjectBucketClaims", "mode": "arrow", "from": "c1_recon", "to": "c2_obc", "color": "#d29922", "num": 7, "glow": "c2_obc" },
-        { "text": "8. Two buckets declared: stock-artifacts + stock-models", "mode": "lightup", "target": "n_obc_yaml", "badge": 8 },
-        { "text": "9. stock-artifacts - pipeline artifacts", "mode": "lightup", "target": "n_obc1", "badge": 9 },
-        { "text": "10. stock-models - model for serving", "mode": "lightup", "target": "n_obc2", "badge": 10 },
-        { "text": "11. Credentials + endpoint auto-generated", "mode": "lightup", "target": "n_obc_creds", "badge": "\u2713" },
-        { "text": "12. Configure pipeline server in the dashboard", "mode": "arrow", "from": "c2_obc", "to": "c3_ps", "color": "#3fb950", "num": 12, "glow": "c3_ps" },
-        { "text": "13. S3 artifact store wired up", "mode": "lightup", "target": "n_ps_modal", "badge": 13 },
-        { "text": "14. Per-project DSP stack deployed", "mode": "lightup", "target": "n_ps_stack", "badge": 14 },
-        { "text": "15. Pipelines live - runs visible in the dashboard", "mode": "lightup", "target": "n_ps_ready", "badge": "\u2713" }
+        { "text": "1. Cluster Admin enables the platform: OpenShift AI, KServe, Pipelines, ODF", "mode": "arrow", "from": "admin", "to": "c1_recon", "color": "#58a6ff", "num": 1, "glow": "c1_recon" },
+        { "text": "2. KServe single-model serving available", "mode": "lightup", "target": "n_kserve", "badge": "\u2713" },
+        { "text": "3. Data Science Pipelines available", "mode": "lightup", "target": "n_dsp", "badge": 3 },
+        { "text": "4. Self-service for data scientists after enablement", "mode": "lightup", "target": "n_nonadmin", "badge": "\u2713" },
+        { "text": "5. Data Scientist logs in to the workspace", "mode": "arrow", "from": "ds", "to": "c1_recon", "color": "#58a6ff", "num": 5 },
+        { "text": "6. oc login - project user-micyang", "mode": "lightup", "target": "n_oclogin", "badge": "\u2713" },
+        { "text": "7. Platform capabilities confirmed", "mode": "lightup", "target": "n_rbac", "badge": 7 },
+        { "text": "8. Data Scientist claims object storage - ObjectBucketClaims", "mode": "arrow", "from": "ds", "to": "c2_obc", "color": "#d29922", "num": 8, "glow": "c2_obc" },
+        { "text": "9. Two buckets declared: stock-artifacts + stock-models", "mode": "lightup", "target": "n_obc_yaml", "badge": 9 },
+        { "text": "10. stock-artifacts - pipeline artifacts", "mode": "lightup", "target": "n_obc1", "badge": 10 },
+        { "text": "11. stock-models - model for serving", "mode": "lightup", "target": "n_obc2", "badge": 11 },
+        { "text": "12. Credentials + endpoint auto-generated", "mode": "lightup", "target": "n_obc_creds", "badge": "\u2713" },
+        { "text": "13. Pipeline server configured in the dashboard", "mode": "arrow", "from": "ds", "to": "c3_ps", "color": "#3fb950", "num": 13, "glow": "c3_ps" },
+        { "text": "14. S3 artifact store wired up", "mode": "lightup", "target": "n_ps_modal", "badge": 14 },
+        { "text": "15. Per-project DSP stack deployed", "mode": "lightup", "target": "n_ps_stack", "badge": 15 },
+        { "text": "16. Pipelines live - runs visible in the dashboard", "mode": "lightup", "target": "n_ps_ready", "badge": "\u2713" }
       ]
     },
     "train": {
       "label": "Training Pipeline Run",
       "steps": [
-        { "text": "1. Repo: shared features module - one source of truth", "mode": "arrow", "from": "dev", "to": "n_repo", "color": "#d2a8ff", "num": 1, "glow": "c_train" },
+        { "text": "1. Data Scientist authors the pipeline - shared features module", "mode": "arrow", "from": "ds", "to": "n_repo", "color": "#d2a8ff", "num": 1, "glow": "c_train" },
         { "text": "2. 13 relative features, target = next-day return", "mode": "lightup", "target": "n_features", "badge": 2 },
         { "text": "3. Compiled to KFP v2 YAML", "mode": "lightup", "target": "n_compile", "badge": 3 },
         { "text": "4. Imported in the dashboard (native versioning)", "mode": "lightup", "target": "n_import", "badge": 4 },
@@ -219,7 +222,7 @@ const diagram = {
       "label": "Model Serving + App",
       "steps": [
         { "text": "1. Model is in s3://stock-models/stock-xgboost/", "mode": "arrow", "from": "n_obc2", "to": "n_deploy", "color": "#79c0ff", "num": 1, "glow": "c_serve" },
-        { "text": "2. Deploy model - one click in the dashboard", "mode": "lightup", "target": "n_deploy", "badge": 2 },
+        { "text": "2. Data Scientist deploys the model - one click in the dashboard", "mode": "lightup", "target": "n_deploy", "badge": 2 },
         { "text": "3. Storage: data connection + model path", "mode": "lightup", "target": "n_storage", "badge": 3 },
         { "text": "4. XGBoost runtime (MLServer) loads model.bst", "mode": "lightup", "target": "n_runtime", "badge": 4 },
         { "text": "5. InferenceService stock-xgboost - READY", "mode": "lightup", "target": "n_isvc", "badge": 5 },
@@ -236,7 +239,7 @@ const diagram = {
     "runtime": {
       "label": "Predict on the Fly",
       "steps": [
-        { "text": "1. Demo user opens the app Route", "mode": "arrow", "from": "user", "to": "n_streamlit", "color": "#3fb950", "num": 1 },
+        { "text": "1. User opens the app Route", "mode": "arrow", "from": "user", "to": "n_streamlit", "color": "#3fb950", "num": 1 },
         { "text": "2. Live candlestick + volume from yfinance (cached 1h)", "mode": "arrow", "from": "yahoo", "to": "n_streamlit", "color": "#58a6ff", "num": 2 },
         { "text": "3. Serving config visible in the sidebar", "mode": "lightup", "target": "n_servingcfg", "badge": "\u2713" },
         { "text": "4. Click: Predict next close", "mode": "lightup", "target": "n_predict", "badge": 4 },
