@@ -1,0 +1,38 @@
+# On-cluster image build for the Streamlit app.
+#
+# The BuildConfig uses the Docker strategy against the repo's Containerfile.
+# Source comes from a BINARY upload (no Git remote needed):
+#
+#   oc start-build stock-demo-ui --from-dir=. --follow
+#
+# The resulting image is published to the internal registry via the
+# ImageStream; the Deployment references the ImageStreamTag through the
+# image.openshift.io/triggers annotation, so each new build automatically
+# rolls the app.
+---
+apiVersion: image.openshift.io/v1
+kind: ImageStream
+metadata:
+  name: stock-demo-ui
+  labels:
+    app: stock-demo-ui
+---
+apiVersion: build.openshift.io/v1
+kind: BuildConfig
+metadata:
+  name: stock-demo-ui
+  labels:
+    app: stock-demo-ui
+spec:
+  runPolicy: Serial
+  source:
+    type: Binary
+  strategy:
+    type: Docker
+    dockerStrategy:
+      dockerfilePath: Containerfile
+  output:
+    to:
+      kind: ImageStreamTag
+      name: stock-demo-ui:latest
+  triggers: []

@@ -1,0 +1,16 @@
+# Keep the binary build context small (oc start-build --from-dir uploads it).
+# The image only needs app/ and common/ per the Containerfile.
+.venv
+.git
+.gitignore
+.ipynb_checkpoints
+__pycache__
+**/__pycache__
+*.pyc
+training
+demo
+deploy
+model
+README.md
+Makefile
+.streamlit

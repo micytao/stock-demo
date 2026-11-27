@@ -26,7 +26,13 @@ spec:
     spec:
       containers:
         - name: streamlit
-          image: quay.io/YOUR_QUAY_USER/stock-demo-ui:latest
+          # Image built on-cluster by BuildConfig stock-demo-ui (deploy/build.yaml).
+          # The trigger below re-injects the resolved internal-registry image
+          # after every build, so `oc start-build stock-demo-ui --from-dir=.`
+          # rolls the app automatically.
+          image: "stock-demo-ui:latest"
+          image.openshift.io/triggers: >-
+            [{"from":{"kind":"ImageStreamTag","name":"stock-demo-ui:latest"},"fieldPath":"spec.template.spec.containers[?(@.name==\"streamlit\")].image"}]
           imagePullPolicy: Always
           ports:
             - name: http

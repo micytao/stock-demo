@@ -5,6 +5,7 @@ kind: Kustomization
 namespace: user-micyang
 
 resources:
+  - build.yaml
   - streamlit-deployment.yaml
 
 # Keep the image reference in one place. After `podman push`, run:
