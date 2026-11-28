@@ -608,11 +608,11 @@ const diagram = {
     },
     "admin": {
       "title": "Cluster Admin",
-      "description": "Installs and operates the platform once: OpenShift AI with KServe single-model serving, Data Science Pipelines and ODF object storage. After enablement, platform users work self-service.",
+      "description": "Installs and operates the platform once: OpenShift AI with KServe single-model serving, Data Science Pipelines and ODF object storage - including the project's buckets. After enablement, platform users work self-service.",
       "details": [
         [
           "Enables",
-          "serving, pipelines, object storage"
+          "serving, pipelines, object storage + buckets"
         ],
         [
           "Day-2",
@@ -622,7 +622,7 @@ const diagram = {
     },
     "ds": {
       "title": "Data Scientist",
-      "description": "Claims storage, authors the KFP pipeline, runs training, deploys the model and wires the app - all self-service, no admin ticket.",
+      "description": "Authors the KFP pipeline, runs training, deploys the model and wires the app - all self-service on storage provisioned by the admin, no admin ticket.",
       "details": [
         [
           "Tools",
@@ -1161,60 +1161,60 @@ const diagram = {
           "badge": "✓"
         },
         {
-          "text": "5. Data Scientist logs in to the workspace",
+          "text": "5. Cluster Admin provisions object storage - ObjectBucketClaims on ODF",
           "mode": "arrow",
-          "from": "ds",
-          "to": "c1_recon",
-          "color": "#58a6ff",
-          "num": 5
-        },
-        {
-          "text": "6. oc login - project user-micyang",
-          "mode": "lightup",
-          "target": "n_oclogin",
-          "badge": "✓"
-        },
-        {
-          "text": "7. Platform capabilities confirmed",
-          "mode": "lightup",
-          "target": "n_rbac",
-          "badge": 7
-        },
-        {
-          "text": "8. Data Scientist claims object storage - ObjectBucketClaims",
-          "mode": "arrow",
-          "from": "ds",
+          "from": "admin",
           "to": "c2_obc",
           "color": "#d29922",
-          "num": 8,
+          "num": 5,
           "glow": "c2_obc"
         },
         {
-          "text": "9. Two buckets declared: stock-artifacts + stock-models",
+          "text": "6. Two buckets declared: stock-artifacts + stock-models",
           "mode": "lightup",
           "target": "n_obc_yaml",
-          "badge": 9
+          "badge": 6
         },
         {
-          "text": "10. stock-artifacts - pipeline artifacts",
+          "text": "7. stock-artifacts - pipeline artifacts",
           "mode": "lightup",
           "target": "n_obc1",
-          "badge": 10
+          "badge": 7
         },
         {
-          "text": "11. stock-models - model for serving",
+          "text": "8. stock-models - model for serving",
           "mode": "lightup",
           "target": "n_obc2",
-          "badge": 11
+          "badge": 8
         },
         {
-          "text": "12. Credentials + endpoint auto-generated",
+          "text": "9. Bucket + S3 credentials auto-generated",
           "mode": "lightup",
           "target": "n_obc_creds",
           "badge": "✓"
         },
         {
-          "text": "13. Pipeline server configured in the dashboard",
+          "text": "10. Data Scientist logs in to the self-service workspace",
+          "mode": "arrow",
+          "from": "ds",
+          "to": "c1_recon",
+          "color": "#58a6ff",
+          "num": 10
+        },
+        {
+          "text": "11. oc login - project user-micyang",
+          "mode": "lightup",
+          "target": "n_oclogin",
+          "badge": "✓"
+        },
+        {
+          "text": "12. Platform capabilities confirmed",
+          "mode": "lightup",
+          "target": "n_rbac",
+          "badge": 12
+        },
+        {
+          "text": "13. Data Scientist configures the pipeline server",
           "mode": "arrow",
           "from": "ds",
           "to": "c3_ps",
