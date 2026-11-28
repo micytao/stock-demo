@@ -66,200 +66,1464 @@ const diagram = {
   "meta": {
     "title": "Stock Next-Day Predictor - OpenShift AI Animated Flow",
     "author": "stock-demo",
-    "branding": { "logo": "", "title": "Red Hat OpenShift AI - Train, Serve and Predict" }
+    "branding": {
+      "logo": "",
+      "title": "Red Hat OpenShift AI - Train, Serve and Predict"
+    }
   },
-  "canvas": { "width": 1400, "height": 850 },
+  "canvas": {
+    "width": 1500,
+    "height": 850
+  },
   "nodes": {
-    "yahoo": { "x": -40, "y": 80,  "w": 120, "h": 50, "label": "Yahoo Finance", "type": "icon" },
-    "admin": { "x": -40, "y": 210, "w": 120, "h": 50, "label": "Cluster Admin", "type": "icon" },
-    "ds":    { "x": -40, "y": 420, "w": 120, "h": 50, "label": "Data Scientist", "type": "icon" },
-    "user":  { "x": -40, "y": 680, "w": 120, "h": 50, "label": "User", "type": "icon" },
-
-    "cluster": { "x": 100, "y": 20, "w": 1270, "h": 810, "type": "boundary", "label": "OpenShift Cluster - Red Hat OpenShift AI - project: user-micyang" },
-
-    "c1_recon": { "x": 130, "y": 60, "w": 330, "h": 240, "type": "container", "label": "\u2460 Platform - OpenShift AI", "color": "#58a6ff" },
-    "n_oclogin":  { "x": 150, "y": 100, "w": 140, "h": 44, "label": "oc login", "sublabel": "data scientist workspace", "color": "#58a6ff", "fontSize": 10 },
-    "n_rbac":     { "x": 305, "y": 100, "w": 140, "h": 44, "label": "Self-service", "sublabel": "platform capabilities", "color": "#58a6ff", "fontSize": 10 },
-    "n_kserve":   { "x": 150, "y": 160, "w": 140, "h": 44, "label": "KServe", "sublabel": "single-model serving", "color": "#58a6ff", "fontSize": 11 },
-    "n_dsp":      { "x": 305, "y": 160, "w": 140, "h": 44, "label": "Pipelines", "sublabel": "Data Science Pipelines", "color": "#58a6ff", "fontSize": 10 },
-    "n_nonadmin": { "x": 150, "y": 224, "w": 295, "h": 40, "label": "Self-service for data scientists", "sublabel": "platform enabled once by the admin", "color": "#58a6ff", "fontSize": 11 },
-
-    "c2_obc": { "x": 130, "y": 330, "w": 330, "h": 225, "type": "container", "label": "\u2461 Object Storage - ODF", "color": "#d29922" },
-    "n_obc_yaml":    { "x": 150, "y": 368, "w": 140, "h": 44, "label": "ObjectBucketClaim", "sublabel": "declarative, GitOps-friendly", "color": "#d29922", "fontSize": 10 },
-    "n_obc_sclass":  { "x": 305, "y": 368, "w": 140, "h": 44, "label": "ODF / Noobaa", "sublabel": "openshift-storage class", "color": "#d29922", "fontSize": 10 },
-    "n_obc1":        { "x": 150, "y": 428, "w": 140, "h": 44, "label": "stock-artifacts", "sublabel": "pipeline artifacts", "color": "#d29922", "fontSize": 10 },
-    "n_obc2":        { "x": 305, "y": 428, "w": 140, "h": 44, "label": "stock-models", "sublabel": "model for serving", "color": "#d29922", "fontSize": 10 },
-    "n_obc_creds":   { "x": 150, "y": 490, "w": 295, "h": 42, "label": "Bucket + credentials auto-generated", "sublabel": "S3 keys, endpoint, bucket name", "color": "#d29922", "fontSize": 10 },
-
-    "c3_ps": { "x": 130, "y": 585, "w": 330, "h": 170, "type": "container", "label": "\u2462 Data Science Pipelines", "color": "#3fb950" },
-    "n_ps_modal":  { "x": 150, "y": 623, "w": 140, "h": 44, "label": "Pipeline server", "sublabel": "S3 artifact store", "color": "#3fb950", "fontSize": 10 },
-    "n_ps_stack":  { "x": 305, "y": 623, "w": 140, "h": 44, "label": "DSP stack", "sublabel": "API + DB + Argo", "color": "#3fb950", "fontSize": 10 },
-    "n_ps_ready":  { "x": 150, "y": 683, "w": 295, "h": 44, "label": "Pipelines live", "sublabel": "runs visible in the dashboard", "color": "#3fb950", "fontSize": 10 },
-
-    "c_train": { "x": 490, "y": 60, "w": 360, "h": 430, "type": "container", "label": "\u2463 Training Pipeline", "color": "#d2a8ff" },
-    "n_repo":     { "x": 510, "y": 100, "w": 150, "h": 48, "label": "stock-demo repo", "sublabel": "app + common + training + deploy", "color": "#d2a8ff", "fontSize": 10 },
-    "n_features": { "x": 675, "y": 100, "w": 155, "h": 48, "label": "common/features.py", "sublabel": "13 relative features (shared)", "color": "#d2a8ff", "fontSize": 10 },
-    "n_compile":  { "x": 510, "y": 170, "w": 150, "h": 48, "label": "kfp compile", "sublabel": "KFP v2 pipeline YAML", "color": "#d2a8ff", "fontSize": 10 },
-    "n_import":   { "x": 675, "y": 170, "w": 155, "h": 48, "label": "Import YAML", "sublabel": "stock-next-day-training", "color": "#d2a8ff", "fontSize": 11 },
-    "n_fetch":    { "x": 510, "y": 245, "w": 150, "h": 50, "label": "fetch-data", "sublabel": "yfinance 6 tickers x 5y", "color": "#d2a8ff", "fontSize": 12 },
-    "n_train":    { "x": 675, "y": 245, "w": 155, "h": 50, "label": "train-model", "sublabel": "XGBoost 80/20 time split", "color": "#d2a8ff", "fontSize": 12 },
-    "n_eval":     { "x": 510, "y": 320, "w": 150, "h": 50, "label": "evaluate-model", "sublabel": "MAE vs naive, direction acc", "color": "#d2a8ff", "fontSize": 11 },
-    "n_upload":   { "x": 675, "y": 320, "w": 155, "h": 50, "label": "upload-model", "sublabel": "model.bst + feature cols", "color": "#d2a8ff", "fontSize": 11 },
-    "n_metrics":  { "x": 510, "y": 400, "w": 320, "h": 48, "label": "Run metrics + artifacts", "sublabel": "metrics tab, HTML report, executor logs", "color": "#d2a8ff", "fontSize": 11 },
-
-    "c_serve": { "x": 490, "y": 520, "w": 360, "h": 290, "type": "container", "label": "\u2464 Model Serving - KServe", "color": "#79c0ff" },
-    "n_deploy":  { "x": 510, "y": 558, "w": 150, "h": 50, "label": "Deploy model", "sublabel": "dashboard - one click", "color": "#79c0ff", "fontSize": 10 },
-    "n_runtime": { "x": 680, "y": 558, "w": 150, "h": 50, "label": "XGBoost runtime", "sublabel": "MLServer, xgboost v2", "color": "#79c0ff", "fontSize": 10 },
-    "n_storage": { "x": 510, "y": 624, "w": 150, "h": 50, "label": "Model from S3", "sublabel": "stock-models/stock-xgboost", "color": "#79c0ff", "fontSize": 9 },
-    "n_isvc":    { "x": 680, "y": 624, "w": 150, "h": 50, "label": "InferenceService", "sublabel": "stock-xgboost", "color": "#79c0ff", "fontSize": 10 },
-    "n_smoke":   { "x": 510, "y": 690, "w": 150, "h": 50, "label": "KServe v2 REST", "sublabel": "/v2/models/.../infer", "color": "#79c0ff", "fontSize": 9 },
-    "n_cron":    { "x": 680, "y": 690, "w": 150, "h": 50, "label": "Auto-retrain", "sublabel": "recurring pipeline runs", "color": "#79c0ff", "fontSize": 10 },
-    "n_snote":   { "x": 510, "y": 756, "w": 320, "h": 42, "label": "RawDeployment mode", "sublabel": "in-cluster endpoint - no cold starts", "color": "#79c0ff", "fontSize": 10 },
-
-    "c_app": { "x": 880, "y": 60, "w": 460, "h": 750, "type": "container", "label": "\u2465 Streamlit App", "color": "#3fb950" },
-    "n_container": { "x": 900, "y": 100, "w": 200, "h": 52, "label": "Containerfile (UBI9)", "sublabel": "python-311, non-root uid 1001", "color": "#3fb950", "fontSize": 10 },
-    "n_build":     { "x": 1115, "y": 100, "w": 205, "h": 52, "label": "OpenShift Build", "sublabel": "BuildConfig -> ImageStream", "color": "#3fb950", "fontSize": 10 },
-    "n_ocapply":   { "x": 900, "y": 172, "w": 200, "h": 52, "label": "oc apply -k deploy", "sublabel": "Deployment + Service + Route", "color": "#3fb950", "fontSize": 10 },
-    "n_streamlit": { "x": 1115, "y": 172, "w": 205, "h": 52, "label": "Streamlit UI", "sublabel": "candlestick + volume charts", "color": "#3fb950", "fontSize": 11 },
-    "n_servingcfg":{ "x": 900, "y": 244, "w": 200, "h": 52, "label": "Serving config in UI", "sublabel": "MODEL_URL + MODEL_NAME shown", "color": "#3fb950", "fontSize": 9 },
-    "n_predict":   { "x": 1115, "y": 244, "w": 205, "h": 52, "label": "Predict next close", "sublabel": "features.py -> KServe v2 REST", "color": "#3fb950", "fontSize": 11 },
-    "n_marker":    { "x": 900, "y": 316, "w": 200, "h": 52, "label": "Dashed marker", "sublabel": "predicted close on the chart", "color": "#3fb950", "fontSize": 10 },
-    "n_ondemand":  { "x": 1115, "y": 316, "w": 205, "h": 52, "label": "On-the-fly, nothing stored", "sublabel": "fresh inference every click", "color": "#3fb950", "fontSize": 10 },
-    "n_metrics_ui":{ "x": 900, "y": 388, "w": 200, "h": 52, "label": "Period stats", "sublabel": "last close, high, low, change", "color": "#3fb950", "fontSize": 10 },
-    "n_graceful":  { "x": 1115, "y": 388, "w": 205, "h": 52, "label": "Visualizer mode", "sublabel": "works even without the model", "color": "#3fb950", "fontSize": 10 },
-    "n_live":      { "x": 900, "y": 460, "w": 420, "h": 52, "label": "Demo: live on the cluster", "sublabel": "https://stock-demo-ui-user-micyang.apps.ocp.cloud.rhai-tmm.dev", "color": "#3fb950", "fontSize": 10 },
-    "n_how":       { "x": 900, "y": 532, "w": 420, "h": 100, "label": "How it works", "sublabel": "1. features from daily closes -> 2. POST to the served model -> 3. predicted return converted to a price", "color": "#3fb950", "fontSize": 11 },
-    "n_disclaimer":{ "x": 900, "y": 652, "w": 420, "h": 60, "label": "Educational demo - not financial advice", "sublabel": "daily returns are close to noise - directional accuracy slightly above a coin flip is realistic", "color": "#8b949e", "fontSize": 10 }
+    "yahoo": {
+      "x": 0,
+      "y": 80,
+      "w": 120,
+      "h": 50,
+      "label": "Yahoo Finance",
+      "type": "icon"
+    },
+    "admin": {
+      "x": 0,
+      "y": 210,
+      "w": 120,
+      "h": 50,
+      "label": "Cluster Admin",
+      "type": "icon"
+    },
+    "ds": {
+      "x": 0,
+      "y": 420,
+      "w": 120,
+      "h": 50,
+      "label": "Data Scientist",
+      "type": "icon"
+    },
+    "user": {
+      "x": 0,
+      "y": 680,
+      "w": 120,
+      "h": 50,
+      "label": "User",
+      "type": "icon"
+    },
+    "cluster": {
+      "x": 190,
+      "y": 20,
+      "w": 1270,
+      "h": 810,
+      "type": "boundary",
+      "label": "OpenShift Cluster - Red Hat OpenShift AI - project: user-micyang"
+    },
+    "c1_recon": {
+      "x": 220,
+      "y": 60,
+      "w": 330,
+      "h": 240,
+      "type": "container",
+      "label": "① Platform - OpenShift AI",
+      "color": "#58a6ff"
+    },
+    "n_oclogin": {
+      "x": 240,
+      "y": 100,
+      "w": 140,
+      "h": 44,
+      "label": "oc login",
+      "sublabel": "data scientist workspace",
+      "color": "#58a6ff",
+      "fontSize": 10
+    },
+    "n_rbac": {
+      "x": 395,
+      "y": 100,
+      "w": 140,
+      "h": 44,
+      "label": "Self-service",
+      "sublabel": "platform capabilities",
+      "color": "#58a6ff",
+      "fontSize": 10
+    },
+    "n_kserve": {
+      "x": 240,
+      "y": 160,
+      "w": 140,
+      "h": 44,
+      "label": "KServe",
+      "sublabel": "single-model serving",
+      "color": "#58a6ff",
+      "fontSize": 11
+    },
+    "n_dsp": {
+      "x": 395,
+      "y": 160,
+      "w": 140,
+      "h": 44,
+      "label": "Pipelines",
+      "sublabel": "Data Science Pipelines",
+      "color": "#58a6ff",
+      "fontSize": 10
+    },
+    "n_nonadmin": {
+      "x": 240,
+      "y": 224,
+      "w": 295,
+      "h": 40,
+      "label": "Self-service for data scientists",
+      "sublabel": "platform enabled once by the admin",
+      "color": "#58a6ff",
+      "fontSize": 11
+    },
+    "c2_obc": {
+      "x": 220,
+      "y": 330,
+      "w": 330,
+      "h": 225,
+      "type": "container",
+      "label": "② Object Storage - ODF",
+      "color": "#d29922"
+    },
+    "n_obc_yaml": {
+      "x": 240,
+      "y": 368,
+      "w": 140,
+      "h": 44,
+      "label": "ObjectBucketClaim",
+      "sublabel": "declarative, GitOps-friendly",
+      "color": "#d29922",
+      "fontSize": 10
+    },
+    "n_obc_sclass": {
+      "x": 395,
+      "y": 368,
+      "w": 140,
+      "h": 44,
+      "label": "ODF / Noobaa",
+      "sublabel": "openshift-storage class",
+      "color": "#d29922",
+      "fontSize": 10
+    },
+    "n_obc1": {
+      "x": 240,
+      "y": 428,
+      "w": 140,
+      "h": 44,
+      "label": "stock-artifacts",
+      "sublabel": "pipeline artifacts",
+      "color": "#d29922",
+      "fontSize": 10
+    },
+    "n_obc2": {
+      "x": 395,
+      "y": 428,
+      "w": 140,
+      "h": 44,
+      "label": "stock-models",
+      "sublabel": "model for serving",
+      "color": "#d29922",
+      "fontSize": 10
+    },
+    "n_obc_creds": {
+      "x": 240,
+      "y": 490,
+      "w": 295,
+      "h": 42,
+      "label": "Bucket + credentials auto-generated",
+      "sublabel": "S3 keys, endpoint, bucket name",
+      "color": "#d29922",
+      "fontSize": 10
+    },
+    "c3_ps": {
+      "x": 220,
+      "y": 585,
+      "w": 330,
+      "h": 170,
+      "type": "container",
+      "label": "③ Data Science Pipelines",
+      "color": "#3fb950"
+    },
+    "n_ps_modal": {
+      "x": 240,
+      "y": 623,
+      "w": 140,
+      "h": 44,
+      "label": "Pipeline server",
+      "sublabel": "S3 artifact store",
+      "color": "#3fb950",
+      "fontSize": 10
+    },
+    "n_ps_stack": {
+      "x": 395,
+      "y": 623,
+      "w": 140,
+      "h": 44,
+      "label": "DSP stack",
+      "sublabel": "API + DB + Argo",
+      "color": "#3fb950",
+      "fontSize": 10
+    },
+    "n_ps_ready": {
+      "x": 240,
+      "y": 683,
+      "w": 295,
+      "h": 44,
+      "label": "Pipelines live",
+      "sublabel": "runs visible in the dashboard",
+      "color": "#3fb950",
+      "fontSize": 10
+    },
+    "c_train": {
+      "x": 580,
+      "y": 60,
+      "w": 360,
+      "h": 430,
+      "type": "container",
+      "label": "④ Training Pipeline",
+      "color": "#d2a8ff"
+    },
+    "n_repo": {
+      "x": 600,
+      "y": 100,
+      "w": 150,
+      "h": 48,
+      "label": "stock-demo repo",
+      "sublabel": "app + common + training + deploy",
+      "color": "#d2a8ff",
+      "fontSize": 10
+    },
+    "n_features": {
+      "x": 765,
+      "y": 100,
+      "w": 155,
+      "h": 48,
+      "label": "common/features.py",
+      "sublabel": "13 relative features (shared)",
+      "color": "#d2a8ff",
+      "fontSize": 10
+    },
+    "n_compile": {
+      "x": 600,
+      "y": 170,
+      "w": 150,
+      "h": 48,
+      "label": "kfp compile",
+      "sublabel": "KFP v2 pipeline YAML",
+      "color": "#d2a8ff",
+      "fontSize": 10
+    },
+    "n_import": {
+      "x": 765,
+      "y": 170,
+      "w": 155,
+      "h": 48,
+      "label": "Import YAML",
+      "sublabel": "stock-next-day-training",
+      "color": "#d2a8ff",
+      "fontSize": 11
+    },
+    "n_fetch": {
+      "x": 600,
+      "y": 245,
+      "w": 150,
+      "h": 50,
+      "label": "fetch-data",
+      "sublabel": "yfinance 6 tickers x 5y",
+      "color": "#d2a8ff",
+      "fontSize": 12
+    },
+    "n_train": {
+      "x": 765,
+      "y": 245,
+      "w": 155,
+      "h": 50,
+      "label": "train-model",
+      "sublabel": "XGBoost 80/20 time split",
+      "color": "#d2a8ff",
+      "fontSize": 12
+    },
+    "n_eval": {
+      "x": 600,
+      "y": 320,
+      "w": 150,
+      "h": 50,
+      "label": "evaluate-model",
+      "sublabel": "MAE vs naive, direction acc",
+      "color": "#d2a8ff",
+      "fontSize": 11
+    },
+    "n_upload": {
+      "x": 765,
+      "y": 320,
+      "w": 155,
+      "h": 50,
+      "label": "upload-model",
+      "sublabel": "model.bst + feature cols",
+      "color": "#d2a8ff",
+      "fontSize": 11
+    },
+    "n_metrics": {
+      "x": 600,
+      "y": 400,
+      "w": 320,
+      "h": 48,
+      "label": "Run metrics + artifacts",
+      "sublabel": "metrics tab, HTML report, executor logs",
+      "color": "#d2a8ff",
+      "fontSize": 11
+    },
+    "c_serve": {
+      "x": 580,
+      "y": 520,
+      "w": 360,
+      "h": 290,
+      "type": "container",
+      "label": "⑤ Model Serving - KServe",
+      "color": "#79c0ff"
+    },
+    "n_deploy": {
+      "x": 600,
+      "y": 558,
+      "w": 150,
+      "h": 50,
+      "label": "Deploy model",
+      "sublabel": "dashboard - one click",
+      "color": "#79c0ff",
+      "fontSize": 10
+    },
+    "n_runtime": {
+      "x": 770,
+      "y": 558,
+      "w": 150,
+      "h": 50,
+      "label": "XGBoost runtime",
+      "sublabel": "MLServer, xgboost v2",
+      "color": "#79c0ff",
+      "fontSize": 10
+    },
+    "n_storage": {
+      "x": 600,
+      "y": 624,
+      "w": 150,
+      "h": 50,
+      "label": "Model from S3",
+      "sublabel": "stock-models/stock-xgboost",
+      "color": "#79c0ff",
+      "fontSize": 9
+    },
+    "n_isvc": {
+      "x": 770,
+      "y": 624,
+      "w": 150,
+      "h": 50,
+      "label": "InferenceService",
+      "sublabel": "stock-xgboost",
+      "color": "#79c0ff",
+      "fontSize": 10
+    },
+    "n_smoke": {
+      "x": 600,
+      "y": 690,
+      "w": 150,
+      "h": 50,
+      "label": "KServe v2 REST",
+      "sublabel": "/v2/models/.../infer",
+      "color": "#79c0ff",
+      "fontSize": 9
+    },
+    "n_cron": {
+      "x": 770,
+      "y": 690,
+      "w": 150,
+      "h": 50,
+      "label": "Auto-retrain",
+      "sublabel": "recurring pipeline runs",
+      "color": "#79c0ff",
+      "fontSize": 10
+    },
+    "n_snote": {
+      "x": 600,
+      "y": 756,
+      "w": 320,
+      "h": 42,
+      "label": "RawDeployment mode",
+      "sublabel": "in-cluster endpoint - no cold starts",
+      "color": "#79c0ff",
+      "fontSize": 10
+    },
+    "c_app": {
+      "x": 970,
+      "y": 60,
+      "w": 460,
+      "h": 750,
+      "type": "container",
+      "label": "⑥ Streamlit App",
+      "color": "#3fb950"
+    },
+    "n_container": {
+      "x": 990,
+      "y": 100,
+      "w": 200,
+      "h": 52,
+      "label": "Containerfile (UBI9)",
+      "sublabel": "python-311, non-root uid 1001",
+      "color": "#3fb950",
+      "fontSize": 10
+    },
+    "n_build": {
+      "x": 1205,
+      "y": 100,
+      "w": 205,
+      "h": 52,
+      "label": "OpenShift Build",
+      "sublabel": "BuildConfig -> ImageStream",
+      "color": "#3fb950",
+      "fontSize": 10
+    },
+    "n_ocapply": {
+      "x": 990,
+      "y": 172,
+      "w": 200,
+      "h": 52,
+      "label": "oc apply -k deploy",
+      "sublabel": "Deployment + Service + Route",
+      "color": "#3fb950",
+      "fontSize": 10
+    },
+    "n_streamlit": {
+      "x": 1205,
+      "y": 172,
+      "w": 205,
+      "h": 52,
+      "label": "Streamlit UI",
+      "sublabel": "candlestick + volume charts",
+      "color": "#3fb950",
+      "fontSize": 11
+    },
+    "n_servingcfg": {
+      "x": 990,
+      "y": 244,
+      "w": 200,
+      "h": 52,
+      "label": "Serving config in UI",
+      "sublabel": "MODEL_URL + MODEL_NAME shown",
+      "color": "#3fb950",
+      "fontSize": 9
+    },
+    "n_predict": {
+      "x": 1205,
+      "y": 244,
+      "w": 205,
+      "h": 52,
+      "label": "Predict next close",
+      "sublabel": "features.py -> KServe v2 REST",
+      "color": "#3fb950",
+      "fontSize": 11
+    },
+    "n_marker": {
+      "x": 990,
+      "y": 316,
+      "w": 200,
+      "h": 52,
+      "label": "Dashed marker",
+      "sublabel": "predicted close on the chart",
+      "color": "#3fb950",
+      "fontSize": 10
+    },
+    "n_ondemand": {
+      "x": 1205,
+      "y": 316,
+      "w": 205,
+      "h": 52,
+      "label": "On-the-fly, nothing stored",
+      "sublabel": "fresh inference every click",
+      "color": "#3fb950",
+      "fontSize": 10
+    },
+    "n_metrics_ui": {
+      "x": 990,
+      "y": 388,
+      "w": 200,
+      "h": 52,
+      "label": "Period stats",
+      "sublabel": "last close, high, low, change",
+      "color": "#3fb950",
+      "fontSize": 10
+    },
+    "n_graceful": {
+      "x": 1205,
+      "y": 388,
+      "w": 205,
+      "h": 52,
+      "label": "Visualizer mode",
+      "sublabel": "works even without the model",
+      "color": "#3fb950",
+      "fontSize": 10
+    },
+    "n_live": {
+      "x": 990,
+      "y": 460,
+      "w": 420,
+      "h": 52,
+      "label": "Demo: live on the cluster",
+      "sublabel": "https://stock-demo-ui-user-micyang.apps.ocp.cloud.rhai-tmm.dev",
+      "color": "#3fb950",
+      "fontSize": 10
+    },
+    "n_how": {
+      "x": 990,
+      "y": 532,
+      "w": 420,
+      "h": 100,
+      "label": "How it works",
+      "sublabel": "1. features from daily closes -> 2. POST to the served model -> 3. predicted return converted to a price",
+      "color": "#3fb950",
+      "fontSize": 11
+    },
+    "n_disclaimer": {
+      "x": 990,
+      "y": 652,
+      "w": 420,
+      "h": 60,
+      "label": "Educational demo - not financial advice",
+      "sublabel": "daily returns are close to noise - directional accuracy slightly above a coin flip is realistic",
+      "color": "#8b949e",
+      "fontSize": 10
+    }
   },
   "tooltips": {
-    "yahoo": { "title": "Yahoo Finance", "description": "Free daily OHLCV via the yfinance library - no API key. Data may be delayed ~15 min; fine for daily candles.", "details": [["Fetch", "yf.download(ticker, period='5y', auto_adjust=True)"], ["Watchlist", "AAPL, MSFT, NVDA, GOOGL, AMZN, META"]] },
-    "admin": { "title": "Cluster Admin", "description": "Installs and operates the platform once: OpenShift AI with KServe single-model serving, Data Science Pipelines and ODF object storage. After enablement, platform users work self-service.", "details": [["Enables", "serving, pipelines, object storage"], ["Day-2", "no involvement in data science workflows"]] },
-    "ds": { "title": "Data Scientist", "description": "Claims storage, authors the KFP pipeline, runs training, deploys the model and wires the app - all self-service, no admin ticket.", "details": [["Tools", "oc, dashboard, KFP SDK, REST API"], ["Assets", "stock-demo repo (app + common + training + deploy)"]] },
-    "user": { "title": "User", "description": "Opens the Streamlit Route, browses live charts, clicks Predict next close. No platform knowledge required.", "details": [["Access", "Route -> TLS edge -> Service -> Streamlit :8501"]] },
-    "n_oclogin": { "title": "oc login", "description": "The data scientist works against the platform from the CLI and the dashboard.", "details": [["Whoami", "micyang@redhat.com"], ["Project", "user-micyang"]] },
-    "n_rbac": { "title": "Platform capabilities", "description": "Everything the demo needs is available self-service: model serving, pipelines, object storage, builds and app deployments.", "details": [["Serving", "KServe single-model serving"], ["Storage", "ObjectBucketClaims on ODF"], ["Pipelines", "Data Science Pipelines (KFP v2)"]] },
-    "n_kserve": { "title": "KServe single-model serving", "description": "Each model deploys as its own scalable service with a standard KServe v2 REST API - no glue code required.", "details": [["API", "serving.kserve.io (InferenceService)"], ["Mode", "RawDeployment - plain Deployments, no cold starts"]] },
-    "n_dsp": { "title": "Data Science Pipelines", "description": "Kubeflow Pipelines v2 compatible: author pipelines in Python, compile, import in the dashboard and run as pods.", "details": [["SDK", "kfp (KFP v2)"], ["Execution", "Argo workflows under the hood"]] },
-    "n_nonadmin": { "title": "Self-service, end to end", "description": "The entire story - storage, training pipeline, model serving and the app - is done by a regular platform user. No cluster-admin ticket anywhere.", "details": [["Value", "platform teams install once; data scientists iterate freely"]] },
-    "n_obc_yaml": { "title": "ObjectBucketClaim", "description": "The OpenShift-native way to claim object storage - like a PVC for S3. Applied declaratively from deploy/objectbucket.yaml.", "details": [["API", "objectbucket.io/v1alpha1"], ["Buckets", "stock-artifacts (pipeline artifacts) + stock-models (serving model)"]] },
-    "n_obc_sclass": { "title": "ODF / NooBaa object storage", "description": "OpenShift Data Foundation provides the multi-cloud gateway S3 backing store - cluster-internal, fast, and included with the platform.", "details": [["storageClassName", "openshift-storage.noobaa.io"]] },
-    "n_obc1": { "title": "stock-artifacts bucket", "description": "Holds pipeline step artifacts: datasets, executor logs, evaluation report.", "details": [["Used by", "the pipeline server as its artifact store"]] },
-    "n_obc2": { "title": "stock-models bucket", "description": "Holds the trained model. The upload step writes here; the serving runtime's storage initializer reads from here.", "details": [["Model path", "s3://stock-models-.../stock-xgboost/model.bst"]] },
-    "n_obc_creds": { "title": "Credentials auto-generated", "description": "The ODF operator generates an S3 account per claim: a Secret (access keys) and a ConfigMap (endpoint, bucket). No admin, no console clicking.", "details": [["Secret", "AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY"], ["ConfigMap", "BUCKET_HOST / BUCKET_PORT / BUCKET_NAME"]] },
-    "n_ps_modal": { "title": "Pipeline server", "description": "Configured once per project from the dashboard - it points at the S3 bucket that stores all pipeline artifacts.", "details": [["Values", "OBC-generated endpoint, keys and bucket"]] },
-    "n_ps_stack": { "title": "DSP stack per project", "description": "The platform deploys the pipeline API server, database and Argo workflow components into the project namespace.", "details": [["Components", "API server, MariaDB, workflow controller, persistence agent"]] },
-    "n_ps_ready": { "title": "Pipelines live", "description": "Runs appear in the dashboard with a DAG graph, per-pod logs, metrics and artifacts.", "details": [["URL", "https://ds-pipeline-dspa-user-micyang.apps.../apis/v1beta1/healthz"]] },
-    "n_repo": { "title": "stock-demo repo", "description": "Four folders: app (Streamlit + KServe client), common (shared features), training (notebook + KFP pipeline), deploy (kustomize manifests).", "details": [["Parity", "the app and the pipeline use the same feature engineering"]] },
-    "n_features": { "title": "13 ticker-agnostic features", "description": "All relative (no absolute prices): returns over 1/2/3/5/10 days, gaps to 5/10/20-day moving averages, volatility, RSI-14, volume ratio. The target is the next-day RETURN - stationary and comparable across tickers.", "details": [["Why", "one model serves the whole watchlist"], ["Parity", "identical code in app, notebook and pipeline"]] },
-    "n_compile": { "title": "KFP v2 compile", "description": "The pipeline is written with the Kubeflow Pipelines SDK and compiled to IR YAML, then imported in the dashboard with native versioning.", "details": [["Command", "python training/pipeline.py"], ["Import", "Pipelines -> Import pipeline"]] },
-    "n_import": { "title": "Import pipeline", "description": "The dashboard import registers the pipeline; every recompile lands as a new version.", "details": [["Where", "Data Science Pipelines -> Pipelines -> Import"]] },
-    "n_fetch": { "title": "fetch-data component", "description": "Pulls 5 years of daily data for the six tickers and writes one parquet artifact.", "details": [["Output", "Dataset artifact shared with the next step"]] },
-    "n_train": { "title": "train-model component", "description": "Pools all tickers into one date-ordered set and fits XGBoost (400 trees) on an 80/20 time split. Saves the booster in a format every serving runtime reads.", "details": [["Estimator", "XGBRegressor(objective=reg:squarederror, eval_metric=mae)"], ["Output", "model.bst + feature_columns.json"]] },
-    "n_eval": { "title": "evaluate-model component", "description": "Scores the holdout against a 'tomorrow = today' baseline: MAE and directional accuracy, logged to the run plus an HTML report.", "details": [["Honesty", "daily returns are near-noise - small edges are realistic"]] },
-    "n_upload": { "title": "upload-model component", "description": "Uploads the model and its feature contract to S3 using the project's data connection credentials.", "details": [["Target", "s3://stock-models-.../stock-xgboost/"]] },
-    "n_metrics": { "title": "Run metrics + artifacts", "description": "The run page shows the DAG, per-pod logs, logged metrics and downloadable artifacts - full observability out of the box.", "details": [["Bonus", "compare runs side by side; schedule recurring runs"]] },
-    "n_deploy": { "title": "Deploy model", "description": "One-click deployment from the dashboard: pick the framework (xgboost v2), the data connection and the model path.", "details": [["Form", "framework xgboost/2 + MLServer runtime + path stock-xgboost"]] },
-    "n_runtime": { "title": "XGBoost runtime (MLServer)", "description": "MLServer loads model.bst with its XGBoost runtime and exposes the standard KServe v2 REST API.", "details": [["Endpoint", "POST /v2/models/stock-xgboost/infer"], ["Payload", "13-float FP32 vector"]] },
-    "n_storage": { "title": "Model from S3", "description": "The storage initializer downloads the model from the ODF bucket into the serving pod at deploy time.", "details": [["Source", "data connection stock-data + path stock-xgboost"]] },
-    "n_isvc": { "title": "InferenceService", "description": "The deployed model is a first-class cluster resource with its own in-cluster endpoint, autoscaling and events.", "details": [["Status", "READY True"], ["URL", "http://stock-xgboost-predictor.user-micyang.svc.cluster.local:8080"]] },
-    "n_smoke": { "title": "KServe v2 REST", "description": "Verified end-to-end: a real 13-float vector from the latest AAPL close returned the predicted next-day return in milliseconds.", "details": [["Ready", "GET /v2/models/stock-xgboost/ready -> 200"], ["Example", "+0.17% predicted next-day return"]] },
-    "n_cron": { "title": "Auto-retrain", "description": "The same pipeline can run on a schedule (cron) so the model retrains itself on fresh market data - no code changes.", "details": [["Where", "run creation -> Scheduling -> Run periodically"]] },
-    "n_snote": { "title": "RawDeployment mode", "description": "Models deploy as plain Kubernetes workloads with a stable in-cluster endpoint - no serverless cold starts.", "details": [["Endpoint", "in-cluster service URL, no external exposure needed"]] },
-    "n_container": { "title": "Containerfile (UBI9)", "description": "Red Hat Universal Base Image with Python 3.11, running as a non-root user - OpenShift security policy compliant out of the box.", "details": [["Base", "registry.access.redhat.com/ubi9/python-311"], ["Port", "8501, health at /_stcore/health"]] },
-    "n_build": { "title": "OpenShift Build", "description": "The image is built inside the cluster by a BuildConfig (Docker strategy) and published to the internal registry via an ImageStream - no external registry needed.", "details": [["Trigger", "oc start-build stock-demo-ui --from-dir=."], ["Rollout", "every build auto-rolls the app via image triggers"]] },
-    "n_ocapply": { "title": "Declarative deployment", "description": "Kustomize manifests apply the Deployment, Service and Route - environment is fully reproducible.", "details": [["Command", "oc apply -k deploy"]] },
-    "n_streamlit": { "title": "Streamlit UI", "description": "Tabs per ticker, plotly candlestick + volume charts, period statistics - everything a market view needs.", "details": [["Data", "yfinance live, cached in memory for 1h"]] },
-    "n_servingcfg": { "title": "Serving config in the UI", "description": "The sidebar shows the model endpoint configuration (MODEL_URL / MODEL_NAME) and the live connection status - transparency for demos and troubleshooting.", "details": [["Shown", "endpoint URL, model name, connection state"]] },
-    "n_predict": { "title": "Predict next close", "description": "One click: the latest feature vector is computed with the shared module and POSTed to the served model over KServe v2 REST.", "details": [["Client", "app/predictor.py"], ["Parity", "same features.py as training"]] },
-    "n_marker": { "title": "Dashed marker", "description": "The predicted close is drawn directly on the live chart as a dashed line with a star marker.", "details": [["Rendering", "plotly scatter overlay"]] },
-    "n_ondemand": { "title": "On the fly", "description": "Predictions are computed fresh on every click - no prediction storage, no stale numbers.", "details": [["Latency", "single REST call, milliseconds once warm"]] },
-    "n_metrics_ui": { "title": "Period statistics", "description": "Last close with day-over-day change, period high and low - computed from the cached history.", "details": [["Rows", "one metrics strip per ticker tab"]] },
-    "n_graceful": { "title": "Visualizer mode", "description": "If the model is unreachable, the app degrades gracefully: charts keep working, predictions show a clear 'not connected' state.", "details": [["Value", "the demo never breaks in front of a customer"]] },
-    "n_live": { "title": "Live on the cluster", "description": "The running instance - Streamlit app, served model and training pipeline all in the same project namespace.", "details": [["URL", "stock-demo-ui route (TLS edge)"]] },
-    "n_how": { "title": "How it works", "description": "Three steps per prediction: compute features from daily closes, POST them to the served model, convert the predicted return into a price.", "details": [["Formula", "predicted close = last close x (1 + predicted return)"]] },
-    "n_disclaimer": { "title": "Disclaimer", "description": "Educational demo - not financial advice. The focus is the OpenShift AI platform flow, not investment signal.", "details": [["Expectation", "directional accuracy slightly above a coin flip is realistic"]] }
+    "yahoo": {
+      "title": "Yahoo Finance",
+      "description": "Free daily OHLCV via the yfinance library - no API key. Data may be delayed ~15 min; fine for daily candles.",
+      "details": [
+        [
+          "Fetch",
+          "yf.download(ticker, period='5y', auto_adjust=True)"
+        ],
+        [
+          "Watchlist",
+          "AAPL, MSFT, NVDA, GOOGL, AMZN, META"
+        ]
+      ]
+    },
+    "admin": {
+      "title": "Cluster Admin",
+      "description": "Installs and operates the platform once: OpenShift AI with KServe single-model serving, Data Science Pipelines and ODF object storage. After enablement, platform users work self-service.",
+      "details": [
+        [
+          "Enables",
+          "serving, pipelines, object storage"
+        ],
+        [
+          "Day-2",
+          "no involvement in data science workflows"
+        ]
+      ]
+    },
+    "ds": {
+      "title": "Data Scientist",
+      "description": "Claims storage, authors the KFP pipeline, runs training, deploys the model and wires the app - all self-service, no admin ticket.",
+      "details": [
+        [
+          "Tools",
+          "oc, dashboard, KFP SDK, REST API"
+        ],
+        [
+          "Assets",
+          "stock-demo repo (app + common + training + deploy)"
+        ]
+      ]
+    },
+    "user": {
+      "title": "User",
+      "description": "Opens the Streamlit Route, browses live charts, clicks Predict next close. No platform knowledge required.",
+      "details": [
+        [
+          "Access",
+          "Route -> TLS edge -> Service -> Streamlit :8501"
+        ]
+      ]
+    },
+    "n_oclogin": {
+      "title": "oc login",
+      "description": "The data scientist works against the platform from the CLI and the dashboard.",
+      "details": [
+        [
+          "Whoami",
+          "micyang@redhat.com"
+        ],
+        [
+          "Project",
+          "user-micyang"
+        ]
+      ]
+    },
+    "n_rbac": {
+      "title": "Platform capabilities",
+      "description": "Everything the demo needs is available self-service: model serving, pipelines, object storage, builds and app deployments.",
+      "details": [
+        [
+          "Serving",
+          "KServe single-model serving"
+        ],
+        [
+          "Storage",
+          "ObjectBucketClaims on ODF"
+        ],
+        [
+          "Pipelines",
+          "Data Science Pipelines (KFP v2)"
+        ]
+      ]
+    },
+    "n_kserve": {
+      "title": "KServe single-model serving",
+      "description": "Each model deploys as its own scalable service with a standard KServe v2 REST API - no glue code required.",
+      "details": [
+        [
+          "API",
+          "serving.kserve.io (InferenceService)"
+        ],
+        [
+          "Mode",
+          "RawDeployment - plain Deployments, no cold starts"
+        ]
+      ]
+    },
+    "n_dsp": {
+      "title": "Data Science Pipelines",
+      "description": "Kubeflow Pipelines v2 compatible: author pipelines in Python, compile, import in the dashboard and run as pods.",
+      "details": [
+        [
+          "SDK",
+          "kfp (KFP v2)"
+        ],
+        [
+          "Execution",
+          "Argo workflows under the hood"
+        ]
+      ]
+    },
+    "n_nonadmin": {
+      "title": "Self-service, end to end",
+      "description": "The entire story - storage, training pipeline, model serving and the app - is done by a regular platform user. No cluster-admin ticket anywhere.",
+      "details": [
+        [
+          "Value",
+          "platform teams install once; data scientists iterate freely"
+        ]
+      ]
+    },
+    "n_obc_yaml": {
+      "title": "ObjectBucketClaim",
+      "description": "The OpenShift-native way to claim object storage - like a PVC for S3. Applied declaratively from deploy/objectbucket.yaml.",
+      "details": [
+        [
+          "API",
+          "objectbucket.io/v1alpha1"
+        ],
+        [
+          "Buckets",
+          "stock-artifacts (pipeline artifacts) + stock-models (serving model)"
+        ]
+      ]
+    },
+    "n_obc_sclass": {
+      "title": "ODF / NooBaa object storage",
+      "description": "OpenShift Data Foundation provides the multi-cloud gateway S3 backing store - cluster-internal, fast, and included with the platform.",
+      "details": [
+        [
+          "storageClassName",
+          "openshift-storage.noobaa.io"
+        ]
+      ]
+    },
+    "n_obc1": {
+      "title": "stock-artifacts bucket",
+      "description": "Holds pipeline step artifacts: datasets, executor logs, evaluation report.",
+      "details": [
+        [
+          "Used by",
+          "the pipeline server as its artifact store"
+        ]
+      ]
+    },
+    "n_obc2": {
+      "title": "stock-models bucket",
+      "description": "Holds the trained model. The upload step writes here; the serving runtime's storage initializer reads from here.",
+      "details": [
+        [
+          "Model path",
+          "s3://stock-models-.../stock-xgboost/model.bst"
+        ]
+      ]
+    },
+    "n_obc_creds": {
+      "title": "Credentials auto-generated",
+      "description": "The ODF operator generates an S3 account per claim: a Secret (access keys) and a ConfigMap (endpoint, bucket). No admin, no console clicking.",
+      "details": [
+        [
+          "Secret",
+          "AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY"
+        ],
+        [
+          "ConfigMap",
+          "BUCKET_HOST / BUCKET_PORT / BUCKET_NAME"
+        ]
+      ]
+    },
+    "n_ps_modal": {
+      "title": "Pipeline server",
+      "description": "Configured once per project from the dashboard - it points at the S3 bucket that stores all pipeline artifacts.",
+      "details": [
+        [
+          "Values",
+          "OBC-generated endpoint, keys and bucket"
+        ]
+      ]
+    },
+    "n_ps_stack": {
+      "title": "DSP stack per project",
+      "description": "The platform deploys the pipeline API server, database and Argo workflow components into the project namespace.",
+      "details": [
+        [
+          "Components",
+          "API server, MariaDB, workflow controller, persistence agent"
+        ]
+      ]
+    },
+    "n_ps_ready": {
+      "title": "Pipelines live",
+      "description": "Runs appear in the dashboard with a DAG graph, per-pod logs, metrics and artifacts.",
+      "details": [
+        [
+          "URL",
+          "https://ds-pipeline-dspa-user-micyang.apps.../apis/v1beta1/healthz"
+        ]
+      ]
+    },
+    "n_repo": {
+      "title": "stock-demo repo",
+      "description": "Four folders: app (Streamlit + KServe client), common (shared features), training (notebook + KFP pipeline), deploy (kustomize manifests).",
+      "details": [
+        [
+          "Parity",
+          "the app and the pipeline use the same feature engineering"
+        ]
+      ]
+    },
+    "n_features": {
+      "title": "13 ticker-agnostic features",
+      "description": "All relative (no absolute prices): returns over 1/2/3/5/10 days, gaps to 5/10/20-day moving averages, volatility, RSI-14, volume ratio. The target is the next-day RETURN - stationary and comparable across tickers.",
+      "details": [
+        [
+          "Why",
+          "one model serves the whole watchlist"
+        ],
+        [
+          "Parity",
+          "identical code in app, notebook and pipeline"
+        ]
+      ]
+    },
+    "n_compile": {
+      "title": "KFP v2 compile",
+      "description": "The pipeline is written with the Kubeflow Pipelines SDK and compiled to IR YAML, then imported in the dashboard with native versioning.",
+      "details": [
+        [
+          "Command",
+          "python training/pipeline.py"
+        ],
+        [
+          "Import",
+          "Pipelines -> Import pipeline"
+        ]
+      ]
+    },
+    "n_import": {
+      "title": "Import pipeline",
+      "description": "The dashboard import registers the pipeline; every recompile lands as a new version.",
+      "details": [
+        [
+          "Where",
+          "Data Science Pipelines -> Pipelines -> Import"
+        ]
+      ]
+    },
+    "n_fetch": {
+      "title": "fetch-data component",
+      "description": "Pulls 5 years of daily data for the six tickers and writes one parquet artifact.",
+      "details": [
+        [
+          "Output",
+          "Dataset artifact shared with the next step"
+        ]
+      ]
+    },
+    "n_train": {
+      "title": "train-model component",
+      "description": "Pools all tickers into one date-ordered set and fits XGBoost (400 trees) on an 80/20 time split. Saves the booster in a format every serving runtime reads.",
+      "details": [
+        [
+          "Estimator",
+          "XGBRegressor(objective=reg:squarederror, eval_metric=mae)"
+        ],
+        [
+          "Output",
+          "model.bst + feature_columns.json"
+        ]
+      ]
+    },
+    "n_eval": {
+      "title": "evaluate-model component",
+      "description": "Scores the holdout against a 'tomorrow = today' baseline: MAE and directional accuracy, logged to the run plus an HTML report.",
+      "details": [
+        [
+          "Honesty",
+          "daily returns are near-noise - small edges are realistic"
+        ]
+      ]
+    },
+    "n_upload": {
+      "title": "upload-model component",
+      "description": "Uploads the model and its feature contract to S3 using the project's data connection credentials.",
+      "details": [
+        [
+          "Target",
+          "s3://stock-models-.../stock-xgboost/"
+        ]
+      ]
+    },
+    "n_metrics": {
+      "title": "Run metrics + artifacts",
+      "description": "The run page shows the DAG, per-pod logs, logged metrics and downloadable artifacts - full observability out of the box.",
+      "details": [
+        [
+          "Bonus",
+          "compare runs side by side; schedule recurring runs"
+        ]
+      ]
+    },
+    "n_deploy": {
+      "title": "Deploy model",
+      "description": "One-click deployment from the dashboard: pick the framework (xgboost v2), the data connection and the model path.",
+      "details": [
+        [
+          "Form",
+          "framework xgboost/2 + MLServer runtime + path stock-xgboost"
+        ]
+      ]
+    },
+    "n_runtime": {
+      "title": "XGBoost runtime (MLServer)",
+      "description": "MLServer loads model.bst with its XGBoost runtime and exposes the standard KServe v2 REST API.",
+      "details": [
+        [
+          "Endpoint",
+          "POST /v2/models/stock-xgboost/infer"
+        ],
+        [
+          "Payload",
+          "13-float FP32 vector"
+        ]
+      ]
+    },
+    "n_storage": {
+      "title": "Model from S3",
+      "description": "The storage initializer downloads the model from the ODF bucket into the serving pod at deploy time.",
+      "details": [
+        [
+          "Source",
+          "data connection stock-data + path stock-xgboost"
+        ]
+      ]
+    },
+    "n_isvc": {
+      "title": "InferenceService",
+      "description": "The deployed model is a first-class cluster resource with its own in-cluster endpoint, autoscaling and events.",
+      "details": [
+        [
+          "Status",
+          "READY True"
+        ],
+        [
+          "URL",
+          "http://stock-xgboost-predictor.user-micyang.svc.cluster.local:8080"
+        ]
+      ]
+    },
+    "n_smoke": {
+      "title": "KServe v2 REST",
+      "description": "Verified end-to-end: a real 13-float vector from the latest AAPL close returned the predicted next-day return in milliseconds.",
+      "details": [
+        [
+          "Ready",
+          "GET /v2/models/stock-xgboost/ready -> 200"
+        ],
+        [
+          "Example",
+          "+0.17% predicted next-day return"
+        ]
+      ]
+    },
+    "n_cron": {
+      "title": "Auto-retrain",
+      "description": "The same pipeline can run on a schedule (cron) so the model retrains itself on fresh market data - no code changes.",
+      "details": [
+        [
+          "Where",
+          "run creation -> Scheduling -> Run periodically"
+        ]
+      ]
+    },
+    "n_snote": {
+      "title": "RawDeployment mode",
+      "description": "Models deploy as plain Kubernetes workloads with a stable in-cluster endpoint - no serverless cold starts.",
+      "details": [
+        [
+          "Endpoint",
+          "in-cluster service URL, no external exposure needed"
+        ]
+      ]
+    },
+    "n_container": {
+      "title": "Containerfile (UBI9)",
+      "description": "Red Hat Universal Base Image with Python 3.11, running as a non-root user - OpenShift security policy compliant out of the box.",
+      "details": [
+        [
+          "Base",
+          "registry.access.redhat.com/ubi9/python-311"
+        ],
+        [
+          "Port",
+          "8501, health at /_stcore/health"
+        ]
+      ]
+    },
+    "n_build": {
+      "title": "OpenShift Build",
+      "description": "The image is built inside the cluster by a BuildConfig (Docker strategy) and published to the internal registry via an ImageStream - no external registry needed.",
+      "details": [
+        [
+          "Trigger",
+          "oc start-build stock-demo-ui --from-dir=."
+        ],
+        [
+          "Rollout",
+          "every build auto-rolls the app via image triggers"
+        ]
+      ]
+    },
+    "n_ocapply": {
+      "title": "Declarative deployment",
+      "description": "Kustomize manifests apply the Deployment, Service and Route - environment is fully reproducible.",
+      "details": [
+        [
+          "Command",
+          "oc apply -k deploy"
+        ]
+      ]
+    },
+    "n_streamlit": {
+      "title": "Streamlit UI",
+      "description": "Tabs per ticker, plotly candlestick + volume charts, period statistics - everything a market view needs.",
+      "details": [
+        [
+          "Data",
+          "yfinance live, cached in memory for 1h"
+        ]
+      ]
+    },
+    "n_servingcfg": {
+      "title": "Serving config in the UI",
+      "description": "The sidebar shows the model endpoint configuration (MODEL_URL / MODEL_NAME) and the live connection status - transparency for demos and troubleshooting.",
+      "details": [
+        [
+          "Shown",
+          "endpoint URL, model name, connection state"
+        ]
+      ]
+    },
+    "n_predict": {
+      "title": "Predict next close",
+      "description": "One click: the latest feature vector is computed with the shared module and POSTed to the served model over KServe v2 REST.",
+      "details": [
+        [
+          "Client",
+          "app/predictor.py"
+        ],
+        [
+          "Parity",
+          "same features.py as training"
+        ]
+      ]
+    },
+    "n_marker": {
+      "title": "Dashed marker",
+      "description": "The predicted close is drawn directly on the live chart as a dashed line with a star marker.",
+      "details": [
+        [
+          "Rendering",
+          "plotly scatter overlay"
+        ]
+      ]
+    },
+    "n_ondemand": {
+      "title": "On the fly",
+      "description": "Predictions are computed fresh on every click - no prediction storage, no stale numbers.",
+      "details": [
+        [
+          "Latency",
+          "single REST call, milliseconds once warm"
+        ]
+      ]
+    },
+    "n_metrics_ui": {
+      "title": "Period statistics",
+      "description": "Last close with day-over-day change, period high and low - computed from the cached history.",
+      "details": [
+        [
+          "Rows",
+          "one metrics strip per ticker tab"
+        ]
+      ]
+    },
+    "n_graceful": {
+      "title": "Visualizer mode",
+      "description": "If the model is unreachable, the app degrades gracefully: charts keep working, predictions show a clear 'not connected' state.",
+      "details": [
+        [
+          "Value",
+          "the demo never breaks in front of a customer"
+        ]
+      ]
+    },
+    "n_live": {
+      "title": "Live on the cluster",
+      "description": "The running instance - Streamlit app, served model and training pipeline all in the same project namespace.",
+      "details": [
+        [
+          "URL",
+          "stock-demo-ui route (TLS edge)"
+        ]
+      ]
+    },
+    "n_how": {
+      "title": "How it works",
+      "description": "Three steps per prediction: compute features from daily closes, POST them to the served model, convert the predicted return into a price.",
+      "details": [
+        [
+          "Formula",
+          "predicted close = last close x (1 + predicted return)"
+        ]
+      ]
+    },
+    "n_disclaimer": {
+      "title": "Disclaimer",
+      "description": "Educational demo - not financial advice. The focus is the OpenShift AI platform flow, not investment signal.",
+      "details": [
+        [
+          "Expectation",
+          "directional accuracy slightly above a coin flip is realistic"
+        ]
+      ]
+    }
   },
   "flows": {
     "setup": {
       "label": "Setup: Storage + Pipelines",
       "steps": [
-        { "text": "1. Cluster Admin enables the platform: OpenShift AI, KServe, Pipelines, ODF", "mode": "arrow", "from": "admin", "to": "c1_recon", "color": "#58a6ff", "num": 1, "glow": "c1_recon" },
-        { "text": "2. KServe single-model serving available", "mode": "lightup", "target": "n_kserve", "badge": "\u2713" },
-        { "text": "3. Data Science Pipelines available", "mode": "lightup", "target": "n_dsp", "badge": 3 },
-        { "text": "4. Self-service for data scientists after enablement", "mode": "lightup", "target": "n_nonadmin", "badge": "\u2713" },
-        { "text": "5. Data Scientist logs in to the workspace", "mode": "arrow", "from": "ds", "to": "c1_recon", "color": "#58a6ff", "num": 5 },
-        { "text": "6. oc login - project user-micyang", "mode": "lightup", "target": "n_oclogin", "badge": "\u2713" },
-        { "text": "7. Platform capabilities confirmed", "mode": "lightup", "target": "n_rbac", "badge": 7 },
-        { "text": "8. Data Scientist claims object storage - ObjectBucketClaims", "mode": "arrow", "from": "ds", "to": "c2_obc", "color": "#d29922", "num": 8, "glow": "c2_obc" },
-        { "text": "9. Two buckets declared: stock-artifacts + stock-models", "mode": "lightup", "target": "n_obc_yaml", "badge": 9 },
-        { "text": "10. stock-artifacts - pipeline artifacts", "mode": "lightup", "target": "n_obc1", "badge": 10 },
-        { "text": "11. stock-models - model for serving", "mode": "lightup", "target": "n_obc2", "badge": 11 },
-        { "text": "12. Credentials + endpoint auto-generated", "mode": "lightup", "target": "n_obc_creds", "badge": "\u2713" },
-        { "text": "13. Pipeline server configured in the dashboard", "mode": "arrow", "from": "ds", "to": "c3_ps", "color": "#3fb950", "num": 13, "glow": "c3_ps" },
-        { "text": "14. S3 artifact store wired up", "mode": "lightup", "target": "n_ps_modal", "badge": 14 },
-        { "text": "15. Per-project DSP stack deployed", "mode": "lightup", "target": "n_ps_stack", "badge": 15 },
-        { "text": "16. Pipelines live - runs visible in the dashboard", "mode": "lightup", "target": "n_ps_ready", "badge": "\u2713" }
+        {
+          "text": "1. Cluster Admin enables the platform: OpenShift AI, KServe, Pipelines, ODF",
+          "mode": "arrow",
+          "from": "admin",
+          "to": "c1_recon",
+          "color": "#58a6ff",
+          "num": 1,
+          "glow": "c1_recon"
+        },
+        {
+          "text": "2. KServe single-model serving available",
+          "mode": "lightup",
+          "target": "n_kserve",
+          "badge": "✓"
+        },
+        {
+          "text": "3. Data Science Pipelines available",
+          "mode": "lightup",
+          "target": "n_dsp",
+          "badge": 3
+        },
+        {
+          "text": "4. Self-service for data scientists after enablement",
+          "mode": "lightup",
+          "target": "n_nonadmin",
+          "badge": "✓"
+        },
+        {
+          "text": "5. Data Scientist logs in to the workspace",
+          "mode": "arrow",
+          "from": "ds",
+          "to": "c1_recon",
+          "color": "#58a6ff",
+          "num": 5
+        },
+        {
+          "text": "6. oc login - project user-micyang",
+          "mode": "lightup",
+          "target": "n_oclogin",
+          "badge": "✓"
+        },
+        {
+          "text": "7. Platform capabilities confirmed",
+          "mode": "lightup",
+          "target": "n_rbac",
+          "badge": 7
+        },
+        {
+          "text": "8. Data Scientist claims object storage - ObjectBucketClaims",
+          "mode": "arrow",
+          "from": "ds",
+          "to": "c2_obc",
+          "color": "#d29922",
+          "num": 8,
+          "glow": "c2_obc"
+        },
+        {
+          "text": "9. Two buckets declared: stock-artifacts + stock-models",
+          "mode": "lightup",
+          "target": "n_obc_yaml",
+          "badge": 9
+        },
+        {
+          "text": "10. stock-artifacts - pipeline artifacts",
+          "mode": "lightup",
+          "target": "n_obc1",
+          "badge": 10
+        },
+        {
+          "text": "11. stock-models - model for serving",
+          "mode": "lightup",
+          "target": "n_obc2",
+          "badge": 11
+        },
+        {
+          "text": "12. Credentials + endpoint auto-generated",
+          "mode": "lightup",
+          "target": "n_obc_creds",
+          "badge": "✓"
+        },
+        {
+          "text": "13. Pipeline server configured in the dashboard",
+          "mode": "arrow",
+          "from": "ds",
+          "to": "c3_ps",
+          "color": "#3fb950",
+          "num": 13,
+          "glow": "c3_ps"
+        },
+        {
+          "text": "14. S3 artifact store wired up",
+          "mode": "lightup",
+          "target": "n_ps_modal",
+          "badge": 14
+        },
+        {
+          "text": "15. Per-project DSP stack deployed",
+          "mode": "lightup",
+          "target": "n_ps_stack",
+          "badge": 15
+        },
+        {
+          "text": "16. Pipelines live - runs visible in the dashboard",
+          "mode": "lightup",
+          "target": "n_ps_ready",
+          "badge": "✓"
+        }
       ]
     },
     "train": {
       "label": "Training Pipeline Run",
       "steps": [
-        { "text": "1. Data Scientist authors the pipeline - shared features module", "mode": "arrow", "from": "ds", "to": "n_repo", "color": "#d2a8ff", "num": 1, "glow": "c_train" },
-        { "text": "2. 13 relative features, target = next-day return", "mode": "lightup", "target": "n_features", "badge": 2 },
-        { "text": "3. Compiled to KFP v2 YAML", "mode": "lightup", "target": "n_compile", "badge": 3 },
-        { "text": "4. Imported in the dashboard (native versioning)", "mode": "lightup", "target": "n_import", "badge": 4 },
-        { "text": "5. Run created -> Argo workflow in the project", "mode": "arrow", "from": "n_import", "to": "n_fetch", "color": "#d2a8ff", "num": 5 },
-        { "text": "6. fetch-data: 6 tickers x 5y from Yahoo -> parquet", "mode": "lightup", "target": "n_fetch", "badge": 6 },
-        { "text": "7. train-model: pooled XGBoost, 80/20 time split", "mode": "arrow", "from": "n_fetch", "to": "n_train", "color": "#d2a8ff", "num": 7 },
-        { "text": "8. evaluate-model: MAE vs naive + directional accuracy", "mode": "arrow", "from": "n_train", "to": "n_eval", "color": "#d2a8ff", "num": 8 },
-        { "text": "9. Metrics + HTML report + artifacts on the run page", "mode": "lightup", "target": "n_eval", "badge": "\u2713" },
-        { "text": "10. upload-model: model.bst via the data connection", "mode": "arrow", "from": "n_eval", "to": "n_upload", "color": "#d2a8ff", "num": 10 },
-        { "text": "11. Model lands in s3://stock-models/stock-xgboost/", "mode": "arrow", "from": "n_upload", "to": "n_obc2", "color": "#d29922", "num": 11, "glow": "n_obc2" },
-        { "text": "12. Full observability on the run page", "mode": "lightup", "target": "n_metrics", "badge": "\u2713" }
+        {
+          "text": "1. Data Scientist authors the pipeline - shared features module",
+          "mode": "arrow",
+          "from": "ds",
+          "to": "n_repo",
+          "color": "#d2a8ff",
+          "num": 1,
+          "glow": "c_train"
+        },
+        {
+          "text": "2. 13 relative features, target = next-day return",
+          "mode": "lightup",
+          "target": "n_features",
+          "badge": 2
+        },
+        {
+          "text": "3. Compiled to KFP v2 YAML",
+          "mode": "lightup",
+          "target": "n_compile",
+          "badge": 3
+        },
+        {
+          "text": "4. Imported in the dashboard (native versioning)",
+          "mode": "lightup",
+          "target": "n_import",
+          "badge": 4
+        },
+        {
+          "text": "5. Run created -> Argo workflow in the project",
+          "mode": "arrow",
+          "from": "n_import",
+          "to": "n_fetch",
+          "color": "#d2a8ff",
+          "num": 5
+        },
+        {
+          "text": "6. fetch-data: 6 tickers x 5y from Yahoo -> parquet",
+          "mode": "lightup",
+          "target": "n_fetch",
+          "badge": 6
+        },
+        {
+          "text": "7. train-model: pooled XGBoost, 80/20 time split",
+          "mode": "arrow",
+          "from": "n_fetch",
+          "to": "n_train",
+          "color": "#d2a8ff",
+          "num": 7
+        },
+        {
+          "text": "8. evaluate-model: MAE vs naive + directional accuracy",
+          "mode": "arrow",
+          "from": "n_train",
+          "to": "n_eval",
+          "color": "#d2a8ff",
+          "num": 8
+        },
+        {
+          "text": "9. Metrics + HTML report + artifacts on the run page",
+          "mode": "lightup",
+          "target": "n_eval",
+          "badge": "✓"
+        },
+        {
+          "text": "10. upload-model: model.bst via the data connection",
+          "mode": "arrow",
+          "from": "n_eval",
+          "to": "n_upload",
+          "color": "#d2a8ff",
+          "num": 10
+        },
+        {
+          "text": "11. Model lands in s3://stock-models/stock-xgboost/",
+          "mode": "arrow",
+          "from": "n_upload",
+          "to": "n_obc2",
+          "color": "#d29922",
+          "num": 11,
+          "glow": "n_obc2"
+        },
+        {
+          "text": "12. Full observability on the run page",
+          "mode": "lightup",
+          "target": "n_metrics",
+          "badge": "✓"
+        }
       ]
     },
     "serve": {
       "label": "Model Serving + App",
       "steps": [
-        { "text": "1. Model is in s3://stock-models/stock-xgboost/", "mode": "arrow", "from": "n_obc2", "to": "n_deploy", "color": "#79c0ff", "num": 1, "glow": "c_serve" },
-        { "text": "2. Data Scientist deploys the model - one click in the dashboard", "mode": "lightup", "target": "n_deploy", "badge": 2 },
-        { "text": "3. Storage: data connection + model path", "mode": "lightup", "target": "n_storage", "badge": 3 },
-        { "text": "4. XGBoost runtime (MLServer) loads model.bst", "mode": "lightup", "target": "n_runtime", "badge": 4 },
-        { "text": "5. InferenceService stock-xgboost - READY", "mode": "lightup", "target": "n_isvc", "badge": 5 },
-        { "text": "6. KServe v2 REST verified with a live inference", "mode": "lightup", "target": "n_smoke", "badge": "\u2713" },
-        { "text": "7. Optional: recurring runs for auto-retraining", "mode": "lightup", "target": "n_cron", "badge": 7 },
-        { "text": "8. Containerize the app: UBI9 + non-root", "mode": "arrow", "from": "c_serve", "to": "c_app", "color": "#3fb950", "num": 8, "glow": "c_app" },
-        { "text": "9. Containerfile: UBI9 python-311, non-root", "mode": "lightup", "target": "n_container", "badge": 9 },
-        { "text": "10. Image built on-cluster via OpenShift Build", "mode": "lightup", "target": "n_build", "badge": 10 },
-        { "text": "11. oc apply -k deploy: Deployment + Service + Route", "mode": "lightup", "target": "n_ocapply", "badge": 11 },
-        { "text": "12. MODEL_URL points at the served model", "mode": "arrow", "from": "n_ocapply", "to": "n_streamlit", "color": "#3fb950", "num": 12 },
-        { "text": "13. App live - demo ready", "mode": "lightup", "target": "n_streamlit", "badge": "\u2713" }
+        {
+          "text": "1. Model is in s3://stock-models/stock-xgboost/",
+          "mode": "arrow",
+          "from": "n_obc2",
+          "to": "n_deploy",
+          "color": "#79c0ff",
+          "num": 1,
+          "glow": "c_serve"
+        },
+        {
+          "text": "2. Data Scientist deploys the model - one click in the dashboard",
+          "mode": "lightup",
+          "target": "n_deploy",
+          "badge": 2
+        },
+        {
+          "text": "3. Storage: data connection + model path",
+          "mode": "lightup",
+          "target": "n_storage",
+          "badge": 3
+        },
+        {
+          "text": "4. XGBoost runtime (MLServer) loads model.bst",
+          "mode": "lightup",
+          "target": "n_runtime",
+          "badge": 4
+        },
+        {
+          "text": "5. InferenceService stock-xgboost - READY",
+          "mode": "lightup",
+          "target": "n_isvc",
+          "badge": 5
+        },
+        {
+          "text": "6. KServe v2 REST verified with a live inference",
+          "mode": "lightup",
+          "target": "n_smoke",
+          "badge": "✓"
+        },
+        {
+          "text": "7. Optional: recurring runs for auto-retraining",
+          "mode": "lightup",
+          "target": "n_cron",
+          "badge": 7
+        },
+        {
+          "text": "8. Containerize the app: UBI9 + non-root",
+          "mode": "arrow",
+          "from": "c_serve",
+          "to": "c_app",
+          "color": "#3fb950",
+          "num": 8,
+          "glow": "c_app"
+        },
+        {
+          "text": "9. Containerfile: UBI9 python-311, non-root",
+          "mode": "lightup",
+          "target": "n_container",
+          "badge": 9
+        },
+        {
+          "text": "10. Image built on-cluster via OpenShift Build",
+          "mode": "lightup",
+          "target": "n_build",
+          "badge": 10
+        },
+        {
+          "text": "11. oc apply -k deploy: Deployment + Service + Route",
+          "mode": "lightup",
+          "target": "n_ocapply",
+          "badge": 11
+        },
+        {
+          "text": "12. MODEL_URL points at the served model",
+          "mode": "arrow",
+          "from": "n_ocapply",
+          "to": "n_streamlit",
+          "color": "#3fb950",
+          "num": 12
+        },
+        {
+          "text": "13. App live - demo ready",
+          "mode": "lightup",
+          "target": "n_streamlit",
+          "badge": "✓"
+        }
       ]
     },
     "runtime": {
       "label": "Predict on the Fly",
       "steps": [
-        { "text": "1. User opens the app Route", "mode": "arrow", "from": "user", "to": "n_streamlit", "color": "#3fb950", "num": 1 },
-        { "text": "2. Live candlestick + volume from yfinance (cached 1h)", "mode": "arrow", "from": "yahoo", "to": "n_streamlit", "color": "#58a6ff", "num": 2 },
-        { "text": "3. Serving config visible in the sidebar", "mode": "lightup", "target": "n_servingcfg", "badge": "\u2713" },
-        { "text": "4. Click: Predict next close", "mode": "lightup", "target": "n_predict", "badge": 4 },
-        { "text": "5. features.py -> POST /v2/models/stock-xgboost/infer", "mode": "arrow", "from": "n_predict", "to": "n_isvc", "color": "#79c0ff", "num": 5 },
-        { "text": "6. XGBoost predicts the next-day return", "mode": "lightup", "target": "n_runtime", "badge": 6 },
-        { "text": "7. Predicted close drawn as a dashed marker", "mode": "arrow", "from": "n_isvc", "to": "n_marker", "color": "#3fb950", "num": 7 },
-        { "text": "8. Computed on the fly - nothing stored", "mode": "lightup", "target": "n_ondemand", "badge": "\u2713" },
-        { "text": "9. Educational demo - not financial advice", "mode": "lightup", "target": "n_disclaimer", "badge": "!" }
+        {
+          "text": "1. User opens the app Route",
+          "mode": "arrow",
+          "from": "user",
+          "to": "n_streamlit",
+          "color": "#3fb950",
+          "num": 1
+        },
+        {
+          "text": "2. Live candlestick + volume from yfinance (cached 1h)",
+          "mode": "arrow",
+          "from": "yahoo",
+          "to": "n_streamlit",
+          "color": "#58a6ff",
+          "num": 2
+        },
+        {
+          "text": "3. Serving config visible in the sidebar",
+          "mode": "lightup",
+          "target": "n_servingcfg",
+          "badge": "✓"
+        },
+        {
+          "text": "4. Click: Predict next close",
+          "mode": "lightup",
+          "target": "n_predict",
+          "badge": 4
+        },
+        {
+          "text": "5. features.py -> POST /v2/models/stock-xgboost/infer",
+          "mode": "arrow",
+          "from": "n_predict",
+          "to": "n_isvc",
+          "color": "#79c0ff",
+          "num": 5
+        },
+        {
+          "text": "6. XGBoost predicts the next-day return",
+          "mode": "lightup",
+          "target": "n_runtime",
+          "badge": 6
+        },
+        {
+          "text": "7. Predicted close drawn as a dashed marker",
+          "mode": "arrow",
+          "from": "n_isvc",
+          "to": "n_marker",
+          "color": "#3fb950",
+          "num": 7
+        },
+        {
+          "text": "8. Computed on the fly - nothing stored",
+          "mode": "lightup",
+          "target": "n_ondemand",
+          "badge": "✓"
+        },
+        {
+          "text": "9. Educational demo - not financial advice",
+          "mode": "lightup",
+          "target": "n_disclaimer",
+          "badge": "!"
+        }
       ]
     }
   },
-  "flowOrder": ["setup", "train", "serve", "runtime"],
+  "flowOrder": [
+    "setup",
+    "train",
+    "serve",
+    "runtime"
+  ],
   "defaultFlow": "setup",
   "legend": [
-    { "color": "#58a6ff", "label": "Platform" },
-    { "color": "#d29922", "label": "Object Storage (ODF)" },
-    { "color": "#3fb950", "label": "Pipelines + App" },
-    { "color": "#d2a8ff", "label": "Training Pipeline" },
-    { "color": "#79c0ff", "label": "Model Serving (KServe)" },
-    { "color": "#8b949e", "label": "Context / Disclaimer" }
+    {
+      "color": "#58a6ff",
+      "label": "Platform"
+    },
+    {
+      "color": "#d29922",
+      "label": "Object Storage (ODF)"
+    },
+    {
+      "color": "#3fb950",
+      "label": "Pipelines + App"
+    },
+    {
+      "color": "#d2a8ff",
+      "label": "Training Pipeline"
+    },
+    {
+      "color": "#79c0ff",
+      "label": "Model Serving (KServe)"
+    },
+    {
+      "color": "#8b949e",
+      "label": "Context / Disclaimer"
+    }
   ]
 };
 
