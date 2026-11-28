@@ -46,7 +46,24 @@ Optional env vars (set per node in the editor's Properties panel, defaults in co
        values from the `stock-data` data connection
        (Dashboard -> Data connections, or `oc get secret stock-data -o yaml`)
 
-## Build the graph in the editor (this IS the demo)
+## Walk-through WITHOUT running (easiest - zero setup)
+
+The graph is **pre-built and pre-wired** in `visual-demo.pipeline`. No runtime config,
+no token, no S3 - those are only needed at Submit time.
+
+1. `git pull` in the workbench terminal
+2. In Jupyter, open `training/visual-editor-demo/visual-demo.pipeline` - the canvas
+   opens with the four nodes already wired `01 -> 02 -> 03 -> 04`
+3. Walk the DAG left to right: click each node to show its Properties panel
+   (runtime image, `DEMO_TAG` env var), hover the arrows, narrate the S3 handoffs.
+   You never have to press Submit.
+
+(Validated against the exact Elyra version shipped in the workbench: the file parses
+cleanly with correct wiring, images and env vars.)
+
+## Build the graph in the editor (fallback, if you want to demo assembly)
+
+If you prefer to build it live, or the pre-built file ever fails to open:
 
 1. File -> New -> Pipeline Editor
 2. Double-click the canvas background -> browse this folder -> add the four

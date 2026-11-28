@@ -1,0 +1,157 @@
+{
+  "doc_type": "pipeline",
+  "json_schema": "http://elyra.readthedocs.io/en/latest/schema/pipeline.json",
+  "version": "3.0",
+  "id": "c8f1a2d4-5b3e-4f6a-9c7d-8e2b1a4d6f90",
+  "primary_pipeline": "c8f1a2d4-5b3e-4f6a-9c7d-8e2b1a4d6f90",
+  "schemas": [],
+  "pipelines": [
+    {
+      "id": "c8f1a2d4-5b3e-4f6a-9c7d-8e2b1a4d6f90",
+      "nodes": [
+        {
+          "id": "a1b2c3d4-1111-4a2b-8c3d-9e4f5a6b7c01",
+          "type": "execution_node",
+          "op": "execute-notebook-node",
+          "app_data": {
+            "label": "01-fetch-data.ipynb",
+            "component_parameters": {
+              "filename": "01-fetch-data.ipynb",
+              "runtime_image": "image-registry.openshift-image-registry.svc:5000/redhat-ods-applications/s2i-generic-data-science-notebook:3.5",
+              "env_vars": [{"env_var": "DEMO_TAG", "value": "walkthrough"}],
+              "dependencies": [],
+              "include_subdirectories": false,
+              "outputs": [],
+              "inputs": []
+            },
+            "ui_data": {
+              "label": "01-fetch-data.ipynb",
+              "x": 130,
+              "y": 120,
+              "image": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2740%27%20height%3D%2740%27%3E%3Crect%20width%3D%2740%27%20height%3D%2740%27%20rx%3D%276%27%20fill%3D%27%23F37726%27%2F%3E%3Ctext%20x%3D%2720%27%20y%3D%2726%27%20font-size%3D%2714%27%20text-anchor%3D%27middle%27%20fill%3D%27white%27%20font-family%3D%27sans-serif%27%3Enb%3C%2Ftext%3E%3C%2Fsvg%3E"
+            }
+          },
+          "outputs": [
+            {"id": "outPort", "app_data": {"ui_data": {"label": ""}}}
+          ],
+          "inputs": []
+        },
+        {
+          "id": "a1b2c3d4-2222-4a2b-8c3d-9e4f5a6b7c02",
+          "type": "execution_node",
+          "op": "execute-notebook-node",
+          "app_data": {
+            "label": "02-train-demo-model.ipynb",
+            "component_parameters": {
+              "filename": "02-train-demo-model.ipynb",
+              "runtime_image": "image-registry.openshift-image-registry.svc:5000/redhat-ods-applications/s2i-generic-data-science-notebook:3.5",
+              "env_vars": [{"env_var": "DEMO_TAG", "value": "walkthrough"}],
+              "dependencies": [],
+              "include_subdirectories": false,
+              "outputs": [],
+              "inputs": []
+            },
+            "ui_data": {
+              "label": "02-train-demo-model.ipynb",
+              "x": 330,
+              "y": 120,
+              "image": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2740%27%20height%3D%2740%27%3E%3Crect%20width%3D%2740%27%20height%3D%2740%27%20rx%3D%276%27%20fill%3D%27%23F37726%27%2F%3E%3Ctext%20x%3D%2720%27%20y%3D%2726%27%20font-size%3D%2714%27%20text-anchor%3D%27middle%27%20fill%3D%27white%27%20font-family%3D%27sans-serif%27%3Enb%3C%2Ftext%3E%3C%2Fsvg%3E"
+            }
+          },
+          "outputs": [
+            {"id": "outPort", "app_data": {"ui_data": {"label": ""}}}
+          ],
+          "inputs": [
+            {
+              "id": "inPort-a1b2c3d4-2222",
+              "app_data": {"ui_data": {"label": ""}},
+              "links": [
+                {"id": "l1n2-4d5e-4f6a-8b7c-9d0e1f2a3b45", "node_id_ref": "a1b2c3d4-1111-4a2b-8c3d-9e4f5a6b7c01", "port_id_ref": "outPort"}
+              ]
+            }
+          ]
+        },
+        {
+          "id": "a1b2c3d4-3333-4a2b-8c3d-9e4f5a6b7c03",
+          "type": "execution_node",
+          "op": "execute-notebook-node",
+          "app_data": {
+            "label": "03-evaluate-model.ipynb",
+            "component_parameters": {
+              "filename": "03-evaluate-model.ipynb",
+              "runtime_image": "image-registry.openshift-image-registry.svc:5000/redhat-ods-applications/s2i-generic-data-science-notebook:3.5",
+              "env_vars": [{"env_var": "DEMO_TAG", "value": "walkthrough"}],
+              "dependencies": [],
+              "include_subdirectories": false,
+              "outputs": [],
+              "inputs": []
+            },
+            "ui_data": {
+              "label": "03-evaluate-model.ipynb",
+              "x": 530,
+              "y": 120,
+              "image": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2740%27%20height%3D%2740%27%3E%3Crect%20width%3D%2740%27%20height%3D%2740%27%20rx%3D%276%27%20fill%3D%27%23F37726%27%2F%3E%3Ctext%20x%3D%2720%27%20y%3D%2726%27%20font-size%3D%2714%27%20text-anchor%3D%27middle%27%20fill%3D%27white%27%20font-family%3D%27sans-serif%27%3Enb%3C%2Ftext%3E%3C%2Fsvg%3E"
+            }
+          },
+          "outputs": [
+            {"id": "outPort", "app_data": {"ui_data": {"label": ""}}}
+          ],
+          "inputs": [
+            {
+              "id": "inPort-a1b2c3d4-3333",
+              "app_data": {"ui_data": {"label": ""}},
+              "links": [
+                {"id": "l2n3-4d5e-4f6a-8b7c-9d0e1f2a3b46", "node_id_ref": "a1b2c3d4-2222-4a2b-8c3d-9e4f5a6b7c02", "port_id_ref": "outPort"}
+              ]
+            }
+          ]
+        },
+        {
+          "id": "a1b2c3d4-4444-4a2b-8c3d-9e4f5a6b7c04",
+          "type": "execution_node",
+          "op": "execute-notebook-node",
+          "app_data": {
+            "label": "04-generate-report.ipynb",
+            "component_parameters": {
+              "filename": "04-generate-report.ipynb",
+              "runtime_image": "image-registry.openshift-image-registry.svc:5000/redhat-ods-applications/s2i-generic-data-science-notebook:3.5",
+              "env_vars": [{"env_var": "DEMO_TAG", "value": "walkthrough"}],
+              "dependencies": [],
+              "include_subdirectories": false,
+              "outputs": [],
+              "inputs": []
+            },
+            "ui_data": {
+              "label": "04-generate-report.ipynb",
+              "x": 730,
+              "y": 120,
+              "image": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2740%27%20height%3D%2740%27%3E%3Crect%20width%3D%2740%27%20height%3D%2740%27%20rx%3D%276%27%20fill%3D%27%23F37726%27%2F%3E%3Ctext%20x%3D%2720%27%20y%3D%2726%27%20font-size%3D%2714%27%20text-anchor%3D%27middle%27%20fill%3D%27white%27%20font-family%3D%27sans-serif%27%3Enb%3C%2Ftext%3E%3C%2Fsvg%3E"
+            }
+          },
+          "outputs": [
+            {"id": "outPort", "app_data": {"ui_data": {"label": ""}}}
+          ],
+          "inputs": [
+            {
+              "id": "inPort-a1b2c3d4-4444",
+              "app_data": {"ui_data": {"label": ""}},
+              "links": [
+                {"id": "l3n4-4d5e-4f6a-8b7c-9d0e1f2a3b47", "node_id_ref": "a1b2c3d4-3333-4a2b-8c3d-9e4f5a6b7c03", "port_id_ref": "outPort"}
+              ]
+            }
+          ]
+        }
+      ],
+      "app_data": {
+        "version": 8,
+        "runtime": "Pipelines",
+        "properties": {
+          "name": "visual-demo"
+        },
+        "ui_data": {
+          "comments": []
+        }
+      }
+    }
+  ]
+}
