@@ -55,7 +55,7 @@ no token, no S3 - those are only needed at Submit time.
 2. In Jupyter, open `training/visual-editor-demo/visual-demo.pipeline` - the canvas
    opens with the four nodes already wired `01 -> 02 -> 03 -> 04`
 3. Walk the DAG left to right: click each node to show its Properties panel
-   (runtime image, `DEMO_TAG` env var), hover the arrows, narrate the S3 handoffs.
+   (runtime image, inputs/outputs), hover the arrows, narrate the S3 handoffs.
    You never have to press Submit.
 
 (Validated against the exact Elyra version shipped in the workbench: the file parses

@@ -17,9 +17,6 @@
             "component_parameters": {
               "filename": "01-fetch-data.ipynb",
               "runtime_image": "image-registry.openshift-image-registry.svc:5000/redhat-ods-applications/s2i-generic-data-science-notebook:3.5",
-              "env_vars": [
-                {"env_var": "DEMO_TAG", "value": "walkthrough"}
-              ],
               "include_subdirectories": false,
               "outputs": [],
               "dependencies": []
@@ -64,9 +61,6 @@
             "component_parameters": {
               "filename": "02-train-demo-model.ipynb",
               "runtime_image": "image-registry.openshift-image-registry.svc:5000/redhat-ods-applications/s2i-generic-data-science-notebook:3.5",
-              "env_vars": [
-                {"env_var": "DEMO_TAG", "value": "walkthrough"}
-              ],
               "include_subdirectories": false,
               "outputs": [],
               "dependencies": []
@@ -118,9 +112,6 @@
             "component_parameters": {
               "filename": "03-evaluate-model.ipynb",
               "runtime_image": "image-registry.openshift-image-registry.svc:5000/redhat-ods-applications/s2i-generic-data-science-notebook:3.5",
-              "env_vars": [
-                {"env_var": "DEMO_TAG", "value": "walkthrough"}
-              ],
               "include_subdirectories": false,
               "outputs": [],
               "dependencies": []
@@ -172,9 +163,6 @@
             "component_parameters": {
               "filename": "04-generate-report.ipynb",
               "runtime_image": "image-registry.openshift-image-registry.svc:5000/redhat-ods-applications/s2i-generic-data-science-notebook:3.5",
-              "env_vars": [
-                {"env_var": "DEMO_TAG", "value": "walkthrough"}
-              ],
               "include_subdirectories": false,
               "outputs": [],
               "dependencies": []
