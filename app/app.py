@@ -214,6 +214,24 @@ for ticker in selected:
 
         st.plotly_chart(price_chart(df, pred), width="stretch")
 
+        if st.toggle("📄 Show raw data", key=f"raw-{ticker}"):
+            st.caption(
+                f"{len(df):,} daily rows · OHLCV as fetched from Yahoo Finance "
+                "(split-adjusted) - sortable and searchable"
+            )
+            st.dataframe(
+                df,
+                width="stretch",
+                height=420,
+                column_config={
+                    "Open": st.column_config.NumberColumn("Open", format="$ %.2f"),
+                    "High": st.column_config.NumberColumn("High", format="$ %.2f"),
+                    "Low": st.column_config.NumberColumn("Low", format="$ %.2f"),
+                    "Close": st.column_config.NumberColumn("Close", format="$ %.2f"),
+                    "Volume": st.column_config.NumberColumn("Volume", format="%.0f"),
+                },
+            )
+
         if pred:
             st.caption(
                 f"Prediction based on market data through **{pred['last_date']:%Y-%m-%d}** "
