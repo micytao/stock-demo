@@ -107,6 +107,13 @@ with st.sidebar:
     )
     range_key = st.radio("History range", list(RANGES), horizontal=True)
 
+    if st.button(
+        "🔄 Refresh data",
+        help="Clear the in-memory cache and pull the latest daily bars from Yahoo Finance",
+    ):
+        st.cache_data.clear()
+        st.toast("Cache cleared - fetching fresh data", icon="🔄")
+
     st.divider()
     st.subheader("Model serving")
     st.caption("Config via environment variables")
