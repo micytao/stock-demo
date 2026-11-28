@@ -61,8 +61,12 @@ open demo/stock-demo-flow.html   # needs internet (loads the FlowStory CDN)
 
 Four flows: **Setup** · **Training Pipeline Run** · **Model Serving + App** ·
 **Runtime: Predict on the fly**. Personas: **Cluster Admin** (enables the
-platform once), **Data Scientist** (owns the ML workflow) and **User**
-(consumes the app). Click any node for the exact commands and details.
+platform and provisions storage), **Data Scientist** (owns the ML workflow) and
+**User** (consumes the app). Click any node for the exact commands and details.
+
+A static **architecture diagram** also lives at
+[`demo/architecture.html`](https://micytao.github.io/stock-demo/demo/architecture.html)
+— numbered data flows, persona ownership, self-contained (works offline).
 
 ## Repository layout
 
