@@ -37,7 +37,7 @@ st.set_page_config(page_title="Stock Next-Day Predictor", page_icon="📈", layo
 HISTORY_PERIOD = "10y"  # fetched once per ticker, then cached in memory
 RANGES = {"6M": 126, "1Y": 252, "2Y": 504, "5Y": None}  # trading days, None = all
 
-UP, DOWN, PRED = "#26a69a", "#ef5350", "#f0b90b"
+UP, DOWN, PRED = "#26a641", "#f6465d", "#f0b90b"  # standard stock colors: green=up, red=down
 
 
 @st.cache_data(ttl=3600, show_spinner="Fetching price history from Yahoo Finance…")
