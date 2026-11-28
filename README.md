@@ -64,9 +64,9 @@ Four flows: **Setup** · **Training Pipeline Run** · **Model Serving + App** ·
 platform and provisions storage), **Data Scientist** (owns the ML workflow) and
 **User** (consumes the app). Click any node for the exact commands and details.
 
-A static **architecture diagram** also lives at
-[`demo/architecture.html`](https://micytao.github.io/stock-demo/demo/architecture.html)
-— numbered data flows, persona ownership, self-contained (works offline).
+A static **architecture diagram** is embedded directly on the live landing page
+(<https://micytao.github.io/stock-demo/>) — numbered data flows, persona
+ownership, self-contained (works offline).
 
 ## Repository layout
 
