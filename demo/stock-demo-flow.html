@@ -373,6 +373,16 @@ const diagram = {
       "color": "#d2a8ff",
       "fontSize": 11
     },
+    "n_params": {
+      "x": 600,
+      "y": 450,
+      "w": 320,
+      "h": 38,
+      "label": "Run parameters",
+      "sublabel": "tickers - lookback - s3_prefix - gates",
+      "color": "#d2a8ff",
+      "fontSize": 10
+    },
     "c_serve": {
       "x": 580,
       "y": 520,
@@ -800,6 +810,20 @@ const diagram = {
         [
           "URL",
           "https://ds-pipeline-dspa-user-micyang.apps.../apis/v1beta1/healthz"
+        ]
+      ]
+    },
+    "n_params": {
+      "title": "Run parameters",
+      "description": "The pipeline function's signature becomes the run form: tickers, lookback (5y), s3_prefix, require_beats_naive (quality gate) and skip_upload. Same pipeline, different runs - no code edits.",
+      "details": [
+        [
+          "REST API",
+          "POST /apis/v2beta1/runs with runtime_config.parameters"
+        ],
+        [
+          "Every step",
+          "its own pod, its own image + pip installs"
         ]
       ]
     },
@@ -1334,6 +1358,117 @@ const diagram = {
         }
       ]
     },
+    "kfpwalk": {
+      "label": "KFP Walkthrough: One Run, Four Pods",
+      "steps": [
+        {
+          "text": "1. One pipeline authored in Python - compiled to KFP v2 YAML",
+          "mode": "lightup",
+          "target": "n_compile",
+          "badge": "✓"
+        },
+        {
+          "text": "2. Create a run: the parameters are the pipeline's signature",
+          "mode": "arrow",
+          "from": "ds",
+          "to": "n_params",
+          "color": "#d29922",
+          "num": 2,
+          "glow": "c_train"
+        },
+        {
+          "text": "3. One run = one Argo Workflow in project user-micyang",
+          "mode": "arrow",
+          "from": "n_params",
+          "to": "n_import",
+          "color": "#d2a8ff",
+          "num": 3
+        },
+        {
+          "text": "4. fetch-data (pod 1): 6 tickers x 5y daily OHLCV -> dataset.parquet",
+          "mode": "lightup",
+          "target": "n_fetch",
+          "badge": 4
+        },
+        {
+          "text": "5. Artifacts are handed over via ODF S3 - never a shared disk",
+          "mode": "arrow",
+          "from": "n_fetch",
+          "to": "n_obc1",
+          "color": "#d29922",
+          "num": 5
+        },
+        {
+          "text": "6. train-model (pod 2): 13 relative features = common/features.py",
+          "mode": "lightup",
+          "target": "n_train",
+          "badge": 6
+        },
+        {
+          "text": "7. XGBoost on an 80/20 time split -> model.bst + feature_columns.json",
+          "mode": "lightup",
+          "target": "n_train",
+          "badge": 7
+        },
+        {
+          "text": "8. The next pod consumes the model artifact",
+          "mode": "arrow",
+          "from": "n_train",
+          "to": "n_eval",
+          "color": "#d2a8ff",
+          "num": 8
+        },
+        {
+          "text": "9. evaluate-model (pod 3): MAE vs naive + directional accuracy",
+          "mode": "lightup",
+          "target": "n_eval",
+          "badge": 9
+        },
+        {
+          "text": "10. Metrics + lineage recorded for every step and artifact",
+          "mode": "lightup",
+          "target": "n_metrics",
+          "badge": 10
+        },
+        {
+          "text": "11. Quality gate: require_beats_naive can fail the run outright",
+          "mode": "lightup",
+          "target": "n_eval",
+          "badge": "!"
+        },
+        {
+          "text": "12. upload-model (pod 4): stock-data secret mounted as env vars",
+          "mode": "lightup",
+          "target": "n_upload",
+          "badge": 12
+        },
+        {
+          "text": "13. model.bst lands in s3://stock-models/stock-xgboost/",
+          "mode": "arrow",
+          "from": "n_upload",
+          "to": "n_obc2",
+          "color": "#d29922",
+          "num": 13,
+          "glow": "n_obc2"
+        },
+        {
+          "text": "14. KServe storage-initializer pulls the new model",
+          "mode": "arrow",
+          "from": "n_obc2",
+          "to": "n_storage",
+          "color": "#79c0ff",
+          "num": 14
+        },
+        {
+          "text": "15. The Streamlit app serves it immediately - no redeploy",
+          "mode": "arrow",
+          "from": "n_storage",
+          "to": "n_streamlit",
+          "color": "#3fb950",
+          "num": 15
+        }
+      ]
+    },
     "serve": {
       "label": "Model Serving + App",
       "steps": [
@@ -1496,6 +1631,7 @@ const diagram = {
   "flowOrder": [
     "setup",
     "train",
+    "kfpwalk",
     "serve",
     "runtime"
   ],
