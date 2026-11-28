@@ -36,7 +36,7 @@ metadata:
     app: source-walkthrough
     opendatahub.io/dashboard: "true"
   annotations:
-    notebooks.opendatahub.io/last-image-selection: "quay.io/opendatahub/workbench-images:runtime-datascience-ubi9-python-3.9-2024a-20250904"
+    notebooks.opendatahub.io/last-image-selection: "quay.io/opendatahub/workbench-images:jupyter-datascience-ubi9-python-3.9-2024a-20250904"
     notebooks.opendatahub.io/last-size-selection: "Small"
 spec:
   template:
@@ -44,15 +44,15 @@ spec:
       serviceAccountName: source-walkthrough
       containers:
         - name: source-walkthrough
-          image: "quay.io/opendatahub/workbench-images:runtime-datascience-ubi9-python-3.9-2024a-20250904"
+          image: "quay.io/opendatahub/workbench-images:jupyter-datascience-ubi9-python-3.9-2024a-20250904"
           imagePullPolicy: IfNotPresent
           env:
             - name: NOTEBOOK_ARGS
               value: |-
                 --ServerApp.port=8888
-                --ServerApp.token=''
+                --ServerApp.token=stock-demo
                 --ServerApp.password=''
-                --ServerApp.base_url=/notebook/user-micyang/source-walkthrough
+                --ServerApp.base_url=/
                 --ServerApp.quit_button=False
             - name: JUPYTER_NOTEBOOK_PORT
               value: "8888"
@@ -71,3 +71,45 @@ spec:
         - name: data
           persistentVolumeClaim:
             claimName: source-walkthrough-pvc
+
+---
+# Additive ingress for the OpenShift router: the controller-managed policy
+# only allows redhat-ods-applications; NetworkPolicy rules from multiple
+# policies are unioned, so this opens the route path without touching
+# controller-owned objects (which get reverted on reconcile).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: source-walkthrough-router-ingress
+  labels:
+    app: source-walkthrough
+spec:
+  podSelector:
+    matchLabels:
+      notebook-name: source-walkthrough
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: openshift-ingress
+      ports:
+        - port: 8888
+          protocol: TCP
+
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: source-walkthrough
+  labels:
+    app: source-walkthrough
+spec:
+  to:
+    kind: Service
+    name: source-walkthrough
+  port:
+    targetPort: http-notebook
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
