@@ -1,0 +1,73 @@
+# Demo workbench for walking through the source code.
+#
+# Created declaratively; the RHOSAI notebook controller injects the
+# oauth-proxy sidecar and creates the Service + Route from this Notebook CR.
+#
+# The stock-demo repo is pre-cloned into the PVC (see README, demo walkthrough).
+#
+# Connect via:
+#   - Dashboard -> user-micyang -> Workbenches -> Connect, or
+#   - the route: https://source-walkthrough-user-micyang.apps.<cluster>/notebook/user-micyang/source-walkthrough
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: source-walkthrough-pvc
+  labels:
+    app: source-walkthrough
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 5Gi
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: source-walkthrough
+  labels:
+    app: source-walkthrough
+---
+apiVersion: kubeflow.org/v1
+kind: Notebook
+metadata:
+  name: source-walkthrough
+  labels:
+    app: source-walkthrough
+    opendatahub.io/dashboard: "true"
+  annotations:
+    notebooks.opendatahub.io/last-image-selection: "quay.io/opendatahub/workbench-images:runtime-datascience-ubi9-python-3.9-2024a-20250904"
+    notebooks.opendatahub.io/last-size-selection: "Small"
+spec:
+  template:
+    spec:
+      serviceAccountName: source-walkthrough
+      containers:
+        - name: source-walkthrough
+          image: "quay.io/opendatahub/workbench-images:runtime-datascience-ubi9-python-3.9-2024a-20250904"
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: NOTEBOOK_ARGS
+              value: |-
+                --ServerApp.port=8888
+                --ServerApp.token=''
+                --ServerApp.password=''
+                --ServerApp.base_url=/notebook/user-micyang/source-walkthrough
+                --ServerApp.quit_button=False
+            - name: JUPYTER_NOTEBOOK_PORT
+              value: "8888"
+          workingDir: /opt/app-root/src
+          resources:
+            requests:
+              cpu: 500m
+              memory: 1Gi
+            limits:
+              cpu: "2"
+              memory: 4Gi
+          volumeMounts:
+            - name: data
+              mountPath: /opt/app-root/src
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: source-walkthrough-pvc
