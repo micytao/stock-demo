@@ -47,6 +47,9 @@ An end-to-end, modern MLOps demo on **Red Hat OpenShift AI**:
 
 ## 🎬 Animated demo flow
 
+**Live: <https://micytao.github.io/stock-demo/>** — a landing page linking to
+the animated walkthrough and the running app.
+
 `demo/stock-demo-flow.html` — an animated, clickable walkthrough of the entire
 journey (built with [FlowStory](https://github.com/noyitz/flowstory)): the
 OpenShift AI platform, ObjectBucketClaims on ODF, the training pipeline,
@@ -57,8 +60,9 @@ open demo/stock-demo-flow.html   # needs internet (loads the FlowStory CDN)
 ```
 
 Four flows: **Setup** · **Training Pipeline Run** · **Model Serving + App** ·
-**Runtime: Predict on the fly**. Personas: **Developer** and **Demo User**.
-Click any node for the exact commands and details.
+**Runtime: Predict on the fly**. Personas: **Cluster Admin** (enables the
+platform once), **Data Scientist** (owns the ML workflow) and **User**
+(consumes the app). Click any node for the exact commands and details.
 
 ## Repository layout
 

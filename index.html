@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stock Next-Day Predictor - OpenShift AI Demo</title>
+<style>
+  :root {
+    --bg: #0d1117; --card: #161b22; --border: #30363d;
+    --text: #c9d1d9; --muted: #8b949e;
+    --blue: #58a6ff; --amber: #d29922; --green: #3fb950;
+    --purple: #d2a8ff; --cyan: #79c0ff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+    padding: 48px 24px;
+  }
+  .badge {
+    display: inline-block; padding: 4px 14px; border: 1px solid var(--border);
+    border-radius: 999px; color: var(--muted); font-size: 12px; letter-spacing: 1px;
+    text-transform: uppercase; margin-bottom: 18px;
+  }
+  h1 { font-size: 34px; font-weight: 700; text-align: center; }
+  h1 span { color: var(--green); }
+  .subtitle { color: var(--muted); font-size: 15px; margin: 12px 0 8px; text-align: center; max-width: 720px; line-height: 1.6; }
+  .personas { display: flex; gap: 10px; margin: 18px 0 34px; flex-wrap: wrap; justify-content: center; }
+  .persona {
+    border: 1px solid var(--border); border-radius: 8px; padding: 6px 14px;
+    font-size: 13px; color: var(--text); background: var(--card);
+  }
+  .persona b { font-weight: 600; }
+  .persona.admin b { color: var(--blue); }
+  .persona.ds b { color: var(--purple); }
+  .persona.user b { color: var(--green); }
+  .grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 18px; max-width: 980px; width: 100%;
+  }
+  a.card {
+    display: block; text-decoration: none; color: var(--text);
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 22px 24px; transition: transform .15s, border-color .15s;
+  }
+  a.card:hover { transform: translateY(-3px); border-color: var(--accent, var(--blue)); }
+  .card .icon { font-size: 26px; }
+  .card h2 { font-size: 17px; margin: 10px 0 8px; color: var(--accent, var(--text)); }
+  .card p { font-size: 13px; color: var(--muted); line-height: 1.55; }
+  .card .cta {
+    display: inline-block; margin-top: 14px; font-size: 12px; font-weight: 600;
+    color: var(--accent, var(--blue));
+  }
+  .c-flow  { --accent: var(--purple); }
+  .c-app   { --accent: var(--green); }
+  .c-gh    { --accent: var(--blue); }
+  .c-dash  { --accent: var(--amber); }
+  footer {
+    margin-top: 40px; color: var(--muted); font-size: 12px; text-align: center; line-height: 1.7;
+  }
+  footer a { color: var(--blue); text-decoration: none; }
+  .flows { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin: 0 0 30px; }
+  .flowchip {
+    font-size: 12px; padding: 5px 12px; border-radius: 6px;
+    border: 1px solid var(--border); color: var(--muted); background: var(--card);
+  }
+</style>
+</head>
+<body>
+  <div class="badge">Red Hat OpenShift AI &middot; End-to-End Demo</div>
+  <h1>Stock Next-Day <span>Predictor</span></h1>
+  <p class="subtitle">
+    One pipeline, one served model, one app &mdash; built entirely on OpenShift:
+    training runs as Data Science Pipelines, the model is served with KServe,
+    predictions render live in Streamlit, and nothing is stored.
+  </p>
+  <div class="personas">
+    <span class="persona admin"><b>Cluster Admin</b> &middot; enables the platform once</span>
+    <span class="persona ds"><b>Data Scientist</b> &middot; owns the ML workflow</span>
+    <span class="persona user"><b>User</b> &middot; consumes the app</span>
+  </div>
+  <div class="flows">
+    <span class="flowchip">Setup</span>
+    <span class="flowchip">Training Pipeline Run</span>
+    <span class="flowchip">Model Serving + App</span>
+    <span class="flowchip">Predict on the Fly</span>
+  </div>
+  <div class="grid">
+    <a class="card c-flow" href="demo/stock-demo-flow.html">
+      <div class="icon">&#127916;</div>
+      <h2>Animated Flow</h2>
+      <p>The full journey as an animated diagram: platform, ObjectBucketClaims,
+         training pipeline (fetch &rarr; train &rarr; evaluate &rarr; upload),
+         KServe serving and the Streamlit app &mdash; with clickable details on every node.</p>
+      <span class="cta">&#9654; Start the animation</span>
+    </a>
+    <a class="card c-app" href="https://stock-demo-ui-user-micyang.apps.ocp.cloud.rhai-tmm.dev">
+      <div class="icon">&#128200;</div>
+      <h2>Live App on OpenShift</h2>
+      <p>The Streamlit UI running in the cluster: live candlestick charts from
+         Yahoo Finance and on-the-fly next-day predictions served through
+         KServe v2 REST.</p>
+      <span class="cta">&#9654; Open the app</span>
+    </a>
+    <a class="card c-gh" href="https://github.com/micytao/stock-demo">
+      <div class="icon">&#129504;</div>
+      <h2>Source &amp; Reproduce</h2>
+      <p>Everything as code: the shared feature module, the KFP v2 training
+         pipeline, the UBI9 Containerfile, the BuildConfig and the kustomize
+         manifests. Clone it and run the whole story yourself.</p>
+      <span class="cta">&#9654; View the repository</span>
+    </a>
+    <a class="card c-dash" href="https://github.com/micytao/stock-demo/blob/main/README.md">
+      <div class="icon">&#128218;</div>
+      <h2>How It Works</h2>
+      <p>Architecture, phase-by-phase walkthrough, configuration reference and
+         troubleshooting - the README covers the platform story behind the demo.</p>
+      <span class="cta">&#9654; Read the README</span>
+    </a>
+  </div>
+  <footer>
+    Educational demo &mdash; not financial advice.<br>
+    Built with <a href="https://github.com/micytao/stock-demo">stock-demo</a> on
+    Red Hat OpenShift AI &middot; Streamlit &middot; XGBoost &middot; KServe &middot; Data Science Pipelines
+  </footer>
+</body>
+</html>
